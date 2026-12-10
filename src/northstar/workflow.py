@@ -1,0 +1,267 @@
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from .agents import AnalysisAgent, CriticAgent, EvidenceAgent, ReportAgent, write_json
+from .models import STAGES, SimulatedInterruption, ValidationBlocked, WorkflowRequest
+from .provider import ModelProvider, build_provider
+from .reporting import (
+    create_metrics_chart,
+    render_html,
+    render_pdf,
+    write_delivery_manifest,
+)
+from .state import StateStore
+
+
+def create_run_id() -> str:
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    return f"{stamp}-{uuid.uuid4().hex[:6]}"
+
+
+def _slug(value: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9_-]+", "-", value).strip("-")
+    return cleaned or "run"
+
+
+class Workflow:
+    def __init__(
+        self,
+        request: WorkflowRequest,
+        project_root: Path,
+        provider: ModelProvider | None = None,
+        output_root: Path | None = None,
+        state_root: Path | None = None,
+    ) -> None:
+        self.request = request
+        self.project_root = project_root.resolve()
+        self.output_root = (
+            output_root.resolve()
+            if output_root
+            else self.project_root / "output" / "runs" / request.run_id
+        )
+        self.state_project_root = state_root.resolve() if state_root else self.project_root
+        self.store = StateStore(self.state_project_root, request.run_id)
+        self.provider = provider or build_provider()
+        self.evidence_agent = EvidenceAgent()
+        self.analysis_agent = AnalysisAgent()
+        self.report_agent = ReportAgent(
+            self.provider, self.project_root / "prompts" / "report_agent.md"
+        )
+        self.critic_agent = CriticAgent(
+            self.provider, self.project_root / "prompts" / "critic_agent.md"
+        )
+
+    @property
+    def audit_dir(self) -> Path:
+        return self.output_root / "audit"
+
+    def run(self, fail_after: str | None = None, resume: bool | None = None) -> dict[str, Any]:
+        resume = self.request.resume if resume is None else resume
+        request_payload = self.request.as_dict()
+        if resume:
+            self.store.load()
+            assert self.store.state is not None
+            if self.store.state["request_hash"] != __import__(
+                "northstar.state", fromlist=["request_hash"]
+            ).request_hash(request_payload):
+                raise ValidationBlocked(
+                    "Resume request does not match the original company, ticker, or inputs."
+                )
+        else:
+            self.store.create(request_payload)
+
+        self.output_root.mkdir(parents=True, exist_ok=True)
+        self.audit_dir.mkdir(parents=True, exist_ok=True)
+
+        cursor = 0
+        while cursor < len(STAGES):
+            stage = STAGES[cursor]
+            if self.store.is_complete(stage):
+                cursor += 1
+                continue
+            try:
+                artifacts = self._run_stage(stage)
+                actor = {
+                    "validate_request": "Orchestrator",
+                    "collect_evidence": "Evidence Agent",
+                    "compute_metrics": "Analysis Agent",
+                    "draft_report": "Report Agent",
+                    "critic_review": "Critic Agent",
+                    "render_delivery": "Renderer Agent",
+                    "verify_delivery": "Orchestrator",
+                }[stage]
+                self.store.checkpoint(stage, actor, artifacts)
+
+                if stage == "critic_review":
+                    review = json.loads((self.audit_dir / "review.json").read_text(encoding="utf-8"))
+                    if review["verdict"] != "pass":
+                        assert self.store.state is not None
+                        if self.store.state["repair_rounds"] >= 2:
+                            self.store.block(stage, "Critic findings remain after two repair rounds.")
+                            raise ValidationBlocked("Critic review blocked delivery after two repairs.")
+                        self.store.set_repair(review["findings"])
+                        self.store.invalidate_from("draft_report")
+                        cursor = STAGES.index("draft_report")
+                        continue
+                    self.store.clear_repair()
+
+                if fail_after == stage:
+                    next_index = min(cursor + 1, len(STAGES) - 1)
+                    self.store.interrupt(stage, STAGES[next_index])
+                    raise SimulatedInterruption(
+                        f"Recovery demonstration stopped after stage '{stage}'."
+                    )
+                cursor += 1
+            except SimulatedInterruption:
+                raise
+            except Exception as exc:
+                self.store.block(stage, str(exc))
+                raise
+
+        self.store.mark_delivered()
+        manifest_path = self.output_root / "delivery-manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["status"] = "delivered"
+        manifest["state_file"] = str(self.store.state_path)
+        manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        return {
+            "run_id": self.request.run_id,
+            "status": "delivered",
+            "output_dir": str(self.output_root),
+            "html": str(self.output_root / "brief.html"),
+            "pdf": str(self.output_root / "brief.pdf"),
+            "manifest": str(manifest_path),
+        }
+
+    def _run_stage(self, stage: str) -> list[str]:
+        if stage == "validate_request":
+            if not self.request.company.strip() or not self.request.ticker.strip():
+                raise ValidationBlocked("Company and ticker are required.")
+            for path in (self.request.input_path, self.request.meta_path):
+                if not path.is_file():
+                    raise ValidationBlocked(f"Input file does not exist: {path}")
+            payload = {
+                "company": self.request.company,
+                "ticker": self.request.ticker,
+                "input": str(self.request.input_path),
+                "metadata": str(self.request.meta_path),
+                "checks": ["input_files_present", "identity_present"],
+            }
+            path = self.audit_dir / "request.json"
+            write_json(path, payload)
+            return [self._relative(path)]
+
+        if stage == "collect_evidence":
+            evidence = self.evidence_agent.collect(
+                self.request.input_path,
+                self.request.meta_path,
+                self.request.company,
+                self.request.ticker,
+            )
+            path = self.audit_dir / "evidence.json"
+            write_json(path, evidence)
+            checks_path = self.audit_dir / "check-results.json"
+            write_json(checks_path, {"checks": evidence["checks"]})
+            return [self._relative(path), self._relative(checks_path)]
+
+        if stage == "compute_metrics":
+            evidence = self._load_artifact("evidence.json")
+            metrics = self.analysis_agent.analyze(evidence)
+            path = self.audit_dir / "metrics.json"
+            write_json(path, metrics)
+            return [self._relative(path)]
+
+        if stage == "draft_report":
+            evidence = self._load_artifact("evidence.json")
+            metrics = self._load_artifact("metrics.json")
+            assert self.store.state is not None
+            findings = self.store.state.get("repair_findings", [])
+            draft = self.report_agent.draft(evidence, metrics, findings)
+            path = self.audit_dir / "draft.json"
+            write_json(path, draft)
+            return [self._relative(path)]
+
+        if stage == "critic_review":
+            evidence = self._load_artifact("evidence.json")
+            metrics = self._load_artifact("metrics.json")
+            draft = self._load_artifact("draft.json")
+            review = self.critic_agent.review(draft, evidence, metrics)
+            path = self.audit_dir / "review.json"
+            write_json(path, review)
+            return [self._relative(path)]
+
+        if stage == "render_delivery":
+            evidence = self._load_artifact("evidence.json")
+            metrics = self._load_artifact("metrics.json")
+            draft = self._load_artifact("draft.json")
+            review = self._load_artifact("review.json")
+            chart_path = self.output_root / "metrics-chart.png"
+            create_metrics_chart(metrics, chart_path)
+            html_path = self.output_root / "brief.html"
+            pdf_path = self.output_root / "brief.pdf"
+            render_html(metrics, draft, review, evidence, chart_path, html_path)
+            render_pdf(metrics, draft, review, evidence, chart_path, pdf_path)
+            return [
+                self._relative(chart_path),
+                self._relative(html_path),
+                self._relative(pdf_path),
+            ]
+
+        if stage == "verify_delivery":
+            html_path = self.output_root / "brief.html"
+            pdf_path = self.output_root / "brief.pdf"
+            chart_path = self.output_root / "metrics-chart.png"
+            errors: list[str] = []
+            if not html_path.is_file() or html_path.stat().st_size < 1000:
+                errors.append("HTML brief missing or too small")
+            if not pdf_path.is_file() or pdf_path.stat().st_size < 1000:
+                errors.append("PDF brief missing or too small")
+            elif pdf_path.read_bytes()[:5] != b"%PDF-":
+                errors.append("PDF header is invalid")
+            if not chart_path.is_file() or chart_path.stat().st_size < 1000:
+                errors.append("Metrics chart missing or too small")
+            review = self._load_artifact("review.json")
+            if review["verdict"] != "pass":
+                errors.append("Critic review did not pass")
+            if errors:
+                raise ValidationBlocked("; ".join(errors))
+            check_results = {
+                "html_readable": True,
+                "pdf_header_valid": True,
+                "chart_present": True,
+                "critic_passed": True,
+                "human_approval_required": True,
+            }
+            path = self.output_root / "delivery-manifest.json"
+            write_delivery_manifest(
+                path,
+                self.request.run_id,
+                {
+                    "html": html_path,
+                    "pdf": pdf_path,
+                    "chart": chart_path,
+                    "evidence": self.audit_dir / "evidence.json",
+                    "metrics": self.audit_dir / "metrics.json",
+                    "draft": self.audit_dir / "draft.json",
+                    "review": self.audit_dir / "review.json",
+                },
+                [
+                    {"name": name, "ok": value}
+                    for name, value in check_results.items()
+                ],
+            )
+            return [self._relative(path)]
+
+        raise ValueError(f"Unknown stage: {stage}")
+
+    def _load_artifact(self, name: str) -> dict[str, Any]:
+        return json.loads((self.audit_dir / name).read_text(encoding="utf-8"))
+
+    def _relative(self, path: Path) -> str:
+        return str(path.resolve().relative_to(self.state_project_root.resolve()))
