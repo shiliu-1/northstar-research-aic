@@ -1,0 +1,306 @@
+{
+  "company": "Aurora Semiconductor",
+  "ticker": "AURA",
+  "metadata": {
+    "company": "Aurora Semiconductor",
+    "ticker": "AURA",
+    "currency": "USD",
+    "units": "millions except diluted shares",
+    "period_basis": "fiscal year",
+    "as_of": "2025-12-31",
+    "dataset_status": "synthetic_demo",
+    "source_note": "Illustrative values created for the classroom prototype; not a real issuer."
+  },
+  "rows": [
+    {
+      "period": "FY2022",
+      "source_id": "SYN-AURA-FY2022",
+      "revenue": 1000.0,
+      "gross_profit": 600.0,
+      "operating_income": 170.0,
+      "net_income": 120.0,
+      "operating_cash_flow": 210.0,
+      "capex": 80.0,
+      "total_debt": 250.0,
+      "cash": 300.0,
+      "diluted_shares": 100.0
+    },
+    {
+      "period": "FY2023",
+      "source_id": "SYN-AURA-FY2023",
+      "revenue": 1150.0,
+      "gross_profit": 690.0,
+      "operating_income": 205.0,
+      "net_income": 145.0,
+      "operating_cash_flow": 245.0,
+      "capex": 95.0,
+      "total_debt": 220.0,
+      "cash": 340.0,
+      "diluted_shares": 101.0
+    },
+    {
+      "period": "FY2024",
+      "source_id": "SYN-AURA-FY2024",
+      "revenue": 1320.0,
+      "gross_profit": 800.0,
+      "operating_income": 250.0,
+      "net_income": 178.0,
+      "operating_cash_flow": 300.0,
+      "capex": 110.0,
+      "total_debt": 180.0,
+      "cash": 420.0,
+      "diluted_shares": 102.0
+    },
+    {
+      "period": "FY2025",
+      "source_id": "SYN-AURA-FY2025",
+      "revenue": 1510.0,
+      "gross_profit": 920.0,
+      "operating_income": 305.0,
+      "net_income": 220.0,
+      "operating_cash_flow": 360.0,
+      "capex": 125.0,
+      "total_debt": 140.0,
+      "cash": 510.0,
+      "diluted_shares": 103.0
+    }
+  ],
+  "checks": [
+    {
+      "name": "metadata_required",
+      "ok": true,
+      "severity": "critical",
+      "message": "Metadata includes as-of date, units, and dataset status.",
+      "evidence": {
+        "as_of": "2025-12-31",
+        "units": "millions except diluted shares",
+        "dataset_status": "synthetic_demo"
+      }
+    },
+    {
+      "name": "rows_present",
+      "ok": true,
+      "severity": "critical",
+      "message": "At least two periods are required for growth analysis.",
+      "evidence": {
+        "row_count": 4
+      }
+    },
+    {
+      "name": "periods_unique",
+      "ok": true,
+      "severity": "critical",
+      "message": "Periods must be unique.",
+      "evidence": {
+        "periods": [
+          "FY2022",
+          "FY2023",
+          "FY2024",
+          "FY2025"
+        ]
+      }
+    },
+    {
+      "name": "periods_chronological",
+      "ok": true,
+      "severity": "critical",
+      "message": "Rows must be supplied in chronological order.",
+      "evidence": {
+        "periods": [
+          "FY2022",
+          "FY2023",
+          "FY2024",
+          "FY2025"
+        ]
+      }
+    },
+    {
+      "name": "source_ids_present",
+      "ok": true,
+      "severity": "critical",
+      "message": "Every row requires a non-empty source identifier.",
+      "evidence": {
+        "source_ids": [
+          "SYN-AURA-FY2022",
+          "SYN-AURA-FY2023",
+          "SYN-AURA-FY2024",
+          "SYN-AURA-FY2025"
+        ]
+      }
+    },
+    {
+      "name": "revenue_positive_FY2022",
+      "ok": true,
+      "severity": "critical",
+      "message": "Revenue must be positive.",
+      "evidence": {
+        "period": "FY2022",
+        "revenue": 1000.0
+      }
+    },
+    {
+      "name": "gross_profit_within_revenue_FY2022",
+      "ok": true,
+      "severity": "critical",
+      "message": "Gross profit cannot exceed revenue.",
+      "evidence": {
+        "period": "FY2022",
+        "gross_profit": 600.0,
+        "revenue": 1000.0
+      }
+    },
+    {
+      "name": "operating_income_within_gross_profit_FY2022",
+      "ok": true,
+      "severity": "critical",
+      "message": "Operating income cannot exceed gross profit.",
+      "evidence": {
+        "period": "FY2022",
+        "operating_income": 170.0,
+        "gross_profit": 600.0
+      }
+    },
+    {
+      "name": "diluted_shares_positive_FY2022",
+      "ok": true,
+      "severity": "critical",
+      "message": "Diluted shares must be positive.",
+      "evidence": {
+        "period": "FY2022",
+        "diluted_shares": 100.0
+      }
+    },
+    {
+      "name": "revenue_positive_FY2023",
+      "ok": true,
+      "severity": "critical",
+      "message": "Revenue must be positive.",
+      "evidence": {
+        "period": "FY2023",
+        "revenue": 1150.0
+      }
+    },
+    {
+      "name": "gross_profit_within_revenue_FY2023",
+      "ok": true,
+      "severity": "critical",
+      "message": "Gross profit cannot exceed revenue.",
+      "evidence": {
+        "period": "FY2023",
+        "gross_profit": 690.0,
+        "revenue": 1150.0
+      }
+    },
+    {
+      "name": "operating_income_within_gross_profit_FY2023",
+      "ok": true,
+      "severity": "critical",
+      "message": "Operating income cannot exceed gross profit.",
+      "evidence": {
+        "period": "FY2023",
+        "operating_income": 205.0,
+        "gross_profit": 690.0
+      }
+    },
+    {
+      "name": "diluted_shares_positive_FY2023",
+      "ok": true,
+      "severity": "critical",
+      "message": "Diluted shares must be positive.",
+      "evidence": {
+        "period": "FY2023",
+        "diluted_shares": 101.0
+      }
+    },
+    {
+      "name": "revenue_positive_FY2024",
+      "ok": true,
+      "severity": "critical",
+      "message": "Revenue must be positive.",
+      "evidence": {
+        "period": "FY2024",
+        "revenue": 1320.0
+      }
+    },
+    {
+      "name": "gross_profit_within_revenue_FY2024",
+      "ok": true,
+      "severity": "critical",
+      "message": "Gross profit cannot exceed revenue.",
+      "evidence": {
+        "period": "FY2024",
+        "gross_profit": 800.0,
+        "revenue": 1320.0
+      }
+    },
+    {
+      "name": "operating_income_within_gross_profit_FY2024",
+      "ok": true,
+      "severity": "critical",
+      "message": "Operating income cannot exceed gross profit.",
+      "evidence": {
+        "period": "FY2024",
+        "operating_income": 250.0,
+        "gross_profit": 800.0
+      }
+    },
+    {
+      "name": "diluted_shares_positive_FY2024",
+      "ok": true,
+      "severity": "critical",
+      "message": "Diluted shares must be positive.",
+      "evidence": {
+        "period": "FY2024",
+        "diluted_shares": 102.0
+      }
+    },
+    {
+      "name": "revenue_positive_FY2025",
+      "ok": true,
+      "severity": "critical",
+      "message": "Revenue must be positive.",
+      "evidence": {
+        "period": "FY2025",
+        "revenue": 1510.0
+      }
+    },
+    {
+      "name": "gross_profit_within_revenue_FY2025",
+      "ok": true,
+      "severity": "critical",
+      "message": "Gross profit cannot exceed revenue.",
+      "evidence": {
+        "period": "FY2025",
+        "gross_profit": 920.0,
+        "revenue": 1510.0
+      }
+    },
+    {
+      "name": "operating_income_within_gross_profit_FY2025",
+      "ok": true,
+      "severity": "critical",
+      "message": "Operating income cannot exceed gross profit.",
+      "evidence": {
+        "period": "FY2025",
+        "operating_income": 305.0,
+        "gross_profit": 920.0
+      }
+    },
+    {
+      "name": "diluted_shares_positive_FY2025",
+      "ok": true,
+      "severity": "critical",
+      "message": "Diluted shares must be positive.",
+      "evidence": {
+        "period": "FY2025",
+        "diluted_shares": 103.0
+      }
+    }
+  ],
+  "input_sha256": "a4ae9ca88a0f479cd8d92289116cbee9f7ea6fa4d5f15001d45602ee12f0a4e2",
+  "metadata_sha256": "8ffea98df28ba1fc987ef9e2ea26d39d461ea3ac662973dbe6f224e299ad1ea1",
+  "limitations": [
+    "The bundled dataset is synthetic and must not be treated as a real issuer.",
+    "The prototype does not include market prices, peer benchmarks, or forecasts."
+  ]
+}

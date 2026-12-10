@@ -1,0 +1,10 @@
+{
+  "company": "Aurora Semiconductor",
+  "ticker": "AURA",
+  "input": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\data\\raw\\sample_aurora.csv",
+  "metadata": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\data\\raw\\sample_aurora_meta.json",
+  "checks": [
+    "input_files_present",
+    "identity_present"
+  ]
+}
