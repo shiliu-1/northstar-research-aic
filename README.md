@@ -114,6 +114,18 @@ output/                           Generated briefs and audit records
 python -m unittest discover -s tests -v
 ```
 
+## Package the submission
+
+The packaging helper includes `.git/`, `.state/`, `.logs/`, generated reports,
+tests, and documentation while excluding caches, virtual environments, temporary
+files, and credentials:
+
+```bash
+python src/package_submission.py \
+  --student-id <student-id> \
+  --output ../<student-id>-aic.zip
+```
+
 ## Repository
 
 Local prototype repository. A GitHub URL can be added after the owner creates
