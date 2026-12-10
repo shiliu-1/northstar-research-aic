@@ -39,6 +39,7 @@ Thumbs.db
 /data/raw/*
 /data/processed/*
 /temp/*
+!/data/raw/sample_*
 
 # Hidden files and directories
 .*

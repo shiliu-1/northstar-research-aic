@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+  <defs>
+    <style>
+      .title { font: 700 30px Arial, sans-serif; fill: #102a43; }
+      .sub { font: 16px Arial, sans-serif; fill: #486581; }
+      .box { fill: #ffffff; stroke: #2f5d8a; stroke-width: 2.5; rx: 14; }
+      .agent { fill: #e8f1fb; stroke: #2f5d8a; stroke-width: 2.5; rx: 14; }
+      .gate { fill: #fff4d6; stroke: #b7791f; stroke-width: 2.5; rx: 14; }
+      .human { fill: #e6f6ed; stroke: #2f855a; stroke-width: 2.5; rx: 14; }
+      .label { font: 700 20px Arial, sans-serif; fill: #102a43; }
+      .body { font: 15px Arial, sans-serif; fill: #334e68; }
+      .arrow { stroke: #526d82; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .note { font: 14px Arial, sans-serif; fill: #627d98; }
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 z" fill="#526d82"/>
+    </marker>
+  </defs>
+  <rect width="1500" height="900" fill="#f7fafc"/>
+  <text x="55" y="60" class="title">Northstar Research: Evidence Brief Workflow</text>
+  <text x="55" y="90" class="sub">Agent team + deterministic harness + durable state</text>
+
+  <rect x="55" y="145" width="230" height="120" class="human"/>
+  <text x="80" y="180" class="label">Human Owner</text>
+  <text x="80" y="210" class="body">Defines customer, product,</text>
+  <text x="80" y="233" class="body">rubric and final-use decision</text>
+
+  <rect x="365" y="145" width="270" height="120" class="box"/>
+  <text x="390" y="180" class="label">Orchestrator</text>
+  <text x="390" y="210" class="body">Dispatch, retry budget,</text>
+  <text x="390" y="233" class="body">checkpoints and recovery</text>
+
+  <rect x="720" y="145" width="260" height="120" class="agent"/>
+  <text x="745" y="180" class="label">Evidence Agent</text>
+  <text x="745" y="210" class="body">CSV + metadata -></text>
+  <text x="745" y="233" class="body">source-linked evidence</text>
+
+  <rect x="1065" y="145" width="360" height="120" class="gate"/>
+  <text x="1090" y="180" class="label">Hard Gate 1</text>
+  <text x="1090" y="210" class="body">Schema, units, dates, source IDs,</text>
+  <text x="1090" y="233" class="body">accounting identities</text>
+
+  <rect x="720" y="335" width="260" height="120" class="agent"/>
+  <text x="745" y="370" class="label">Analysis Agent</text>
+  <text x="745" y="400" class="body">Returns calculations</text>
+  <text x="745" y="423" class="body">and metric evidence</text>
+
+  <rect x="1065" y="335" width="360" height="120" class="gate"/>
+  <text x="1090" y="370" class="label">Hard Gate 2</text>
+  <text x="1090" y="400" class="body">Recompute metrics and verify</text>
+  <text x="1090" y="423" class="body">input and artifact hashes</text>
+
+  <rect x="720" y="525" width="260" height="120" class="agent"/>
+  <text x="745" y="560" class="label">Report Agent</text>
+  <text x="745" y="590" class="body">Evidence-bound draft</text>
+  <text x="745" y="613" class="body">with explicit limitations</text>
+
+  <rect x="1065" y="525" width="360" height="120" class="agent"/>
+  <text x="1090" y="560" class="label">Critic Agent</text>
+  <text x="1090" y="590" class="body">Independent review, findings,</text>
+  <text x="1090" y="613" class="body">bounded repair request</text>
+
+  <rect x="365" y="525" width="270" height="120" class="gate"/>
+  <text x="390" y="560" class="label">Delivery Gate</text>
+  <text x="390" y="590" class="body">Critic pass + artifact checks</text>
+  <text x="390" y="613" class="body">HTML + PDF + audit manifest</text>
+
+  <rect x="55" y="720" width="530" height="115" class="box"/>
+  <text x="80" y="755" class="label">Durable State</text>
+  <text x="80" y="785" class="body">Raw inputs unchanged; stage status, hashes,</text>
+  <text x="80" y="808" class="body">findings, retries and recovery evidence retained</text>
+
+  <rect x="720" y="720" width="705" height="115" class="box"/>
+  <text x="745" y="755" class="label">Product Result</text>
+  <text x="745" y="785" class="body">Checked metrics + chart + HTML/PDF evidence brief;</text>
+  <text x="745" y="808" class="body">human decides whether the research is suitable for use</text>
+
+  <path d="M285 205 H365" class="arrow"/>
+  <path d="M635 205 H720" class="arrow"/>
+  <path d="M980 205 H1065" class="arrow"/>
+  <path d="M1245 265 V335" class="arrow"/>
+  <path d="M1065 395 H980" class="arrow"/>
+  <path d="M850 455 V525" class="arrow"/>
+  <path d="M980 585 H1065" class="arrow"/>
+  <path d="M1065 645 H980" class="arrow"/>
+  <path d="M850 645 H635" class="arrow"/>
+  <path d="M500 645 V720" class="arrow"/>
+  <path d="M585 777 H720" class="arrow"/>
+  <path d="M350 720 V265" class="arrow"/>
+  <text x="355" y="345" class="note">Owner approval</text>
+</svg>
