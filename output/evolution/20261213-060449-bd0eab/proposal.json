@@ -1,0 +1,31 @@
+{
+  "proposal_id": "20261213-060449-bd0eab",
+  "created_at": "2026-12-13T06:04:49Z",
+  "run_id": "demo-baseline",
+  "feedback": "Please make the real model provider status and fallback reason visible in the delivery manifest so a reviewer can audit whether model agents actually ran.",
+  "linked_evidence": {
+    "run_status": "delivered",
+    "review_verdict": "pass",
+    "review_findings": [],
+    "approved_by": "ws"
+  },
+  "candidate_change": "Expose provider/model/runtime status in the delivery manifest and keep a deterministic fallback warning whenever a live model call cannot run.",
+  "affected_components": [
+    "src/northstar/provider.py",
+    "delivery manifest"
+  ],
+  "evaluation": {
+    "command": "C:\\Users\\86199\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe -m unittest discover -s tests -v",
+    "status": "supported",
+    "returncode": 0,
+    "log": "output\\evolution\\20261213-060449-bd0eab\\evaluation.log",
+    "evaluated_at": "2026-12-13T06:04:54Z"
+  },
+  "adoption": {
+    "status": "adopted",
+    "approved_by": "ws",
+    "approved_at": "2026-12-13T06:04:54Z",
+    "rollback": "Revert the candidate commit and keep the prior active version."
+  },
+  "status": "adopted"
+}

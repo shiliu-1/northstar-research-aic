@@ -65,6 +65,11 @@
       "diluted_shares": 103.0
     }
   ],
+  "input_format": "csv",
+  "extraction": {
+    "method": "csv_dict_reader",
+    "tables": []
+  },
   "checks": [
     {
       "name": "metadata_required",

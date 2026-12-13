@@ -1,0 +1,49 @@
+{
+  "role": "Report Agent",
+  "provider": "deepseek-local",
+  "model": "deepseek-flash",
+  "provider_warning": null,
+  "model_audit": {
+    "role": "Report Agent",
+    "timestamp": "2026-12-13T06:04:38+00:00",
+    "provider": "deepseek-local",
+    "model": "deepseek-flash",
+    "status": "ok",
+    "warning": null,
+    "request_id": null,
+    "prompt_sha256": "dcfbed66277e6804f9f1e4e4f971588edb0c2f842c015162981545c4f4f42037",
+    "response_sha256": "c53d4acd3b9ae760905907ccb566cb0cfe88cc0e58993a30c28c0db0faa18c8c",
+    "metadata": {
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1955,
+        "completion_tokens": 1870,
+        "total_tokens": 3825,
+        "prompt_tokens_details": {
+          "cached_tokens": 1792
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 1514
+        },
+        "prompt_cache_hit_tokens": 1792,
+        "prompt_cache_miss_tokens": 163
+      }
+    }
+  },
+  "model_commentary": "{\"paragraphs\":[\"This is a synthetic demonstration dataset for Aurora Semiconductor (AURA), not a real issuer. For FY2025, revenue was 1,510.0 (USD millions) and free cash flow was 235.0, both checked values; revenue grew 14.4% versus FY2024 (SYN-AURA-FY2025; SYN-AURA-FY2024).\",\"Calculated margins for FY2025 were 60.9% gross, 20.2% operating, and 14.6% net, with a free cash flow margin of 15.6% (SYN-AURA-FY2025). Diluted EPS was 2.14, up 0.39 versus FY2024, and net debt was -370.0, indicating net cash (SYN-AURA-FY2025; SYN-AURA-FY2024).\",\"On a multi-year view, revenue CAGR from FY2022 to FY2025 was 14.7%, while gross margin improved by 0.9 percentage points and operating margin improved by 3.2 percentage points versus FY2022 (SYN-AURA-FY2022; SYN-AURA-FY2025). The trajectory checks are constructive because revenue growth was positive, operating margin expanded, free cash flow was positive, and net debt was reduced (SYN-AURA-FY2022; SYN-AURA-FY2024; SYN-AURA-FY2025).\",\"Limitations: the bundled data is synthetic and must not be treated as a real issuer; the prototype excludes market prices, peer benchmarks, and forecasts. This output is an earnings brief from checked metrics only and is not a valuation or investment recommendation.\"]}",
+  "generation_mode": "model",
+  "paragraphs": [
+    "This is a synthetic demonstration dataset for Aurora Semiconductor (AURA), not a real issuer. For FY2025, revenue was 1,510.0 (USD millions) and free cash flow was 235.0, both checked values; revenue grew 14.4% versus FY2024 (SYN-AURA-FY2025; SYN-AURA-FY2024).",
+    "Calculated margins for FY2025 were 60.9% gross, 20.2% operating, and 14.6% net, with a free cash flow margin of 15.6% (SYN-AURA-FY2025). Diluted EPS was 2.14, up 0.39 versus FY2024, and net debt was -370.0, indicating net cash (SYN-AURA-FY2025; SYN-AURA-FY2024).",
+    "On a multi-year view, revenue CAGR from FY2022 to FY2025 was 14.7%, while gross margin improved by 0.9 percentage points and operating margin improved by 3.2 percentage points versus FY2022 (SYN-AURA-FY2022; SYN-AURA-FY2025). The trajectory checks are constructive because revenue growth was positive, operating margin expanded, free cash flow was positive, and net debt was reduced (SYN-AURA-FY2022; SYN-AURA-FY2024; SYN-AURA-FY2025).",
+    "Limitations: the bundled data is synthetic and must not be treated as a real issuer; the prototype excludes market prices, peer benchmarks, and forecasts. This output is an earnings brief from checked metrics only and is not a valuation or investment recommendation."
+  ],
+  "key_figures": {
+    "latest_revenue": 1510.0,
+    "latest_revenue_growth": 0.14393939393939403,
+    "latest_operating_margin": 0.20198675496688742,
+    "latest_free_cash_flow": 235.0,
+    "latest_net_debt": -370.0,
+    "latest_source_id": "SYN-AURA-FY2025"
+  }
+}

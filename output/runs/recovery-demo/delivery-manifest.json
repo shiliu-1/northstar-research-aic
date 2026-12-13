@@ -1,34 +1,34 @@
 {
   "run_id": "recovery-demo",
-  "created_at": "2026-12-10T08:58:18.138168+00:00",
+  "created_at": "2026-12-13T06:04:12.866962+00:00",
   "artifacts": {
     "html": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\output\\runs\\recovery-demo\\brief.html",
-      "sha256": "f31493d4eff58bceb66e5510b34e991fc54206e2e0bed025d9f9aceddd685925"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\recovery-demo\\brief.html",
+      "sha256": "8fb00918eeeb7533a9ff8a430b882b1425132e3022db477546d5dfa0b2b402d4"
     },
     "pdf": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\output\\runs\\recovery-demo\\brief.pdf",
-      "sha256": "c8e6d01f0d2c89c1731cf3497f27c3c1ff41884a7d846609f3e8720c215e1a2e"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\recovery-demo\\brief.pdf",
+      "sha256": "2529f8074e3a5b6748349a3196ffe2d1d0071b74d3e0c1cab1cccfe1f828d706"
     },
     "chart": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\output\\runs\\recovery-demo\\metrics-chart.png",
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\recovery-demo\\metrics-chart.png",
       "sha256": "18ba1d55f4ef3875b51c1d458243351a782e38ccc19d637b75fdb0a53e3ccb68"
     },
     "evidence": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\output\\runs\\recovery-demo\\audit\\evidence.json",
-      "sha256": "2a9175ad7004d93e7f5c79c9759d251028289cb6dd68419551b48c72dd9d9e42"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\recovery-demo\\audit\\evidence.json",
+      "sha256": "4b1ea42443e630861ff164047048a023bf3513eedb0ed9ed45b1ebb1f59b6292"
     },
     "metrics": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\output\\runs\\recovery-demo\\audit\\metrics.json",
-      "sha256": "e782959e1d8bc836dbe7924922c977aedbf3a07f2f2070813c83ad1a86fde92d"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\recovery-demo\\audit\\metrics.json",
+      "sha256": "2cc2077432a896b81f69622a3dd177002f09a9879472d9328379d927d43ee406"
     },
     "draft": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\output\\runs\\recovery-demo\\audit\\draft.json",
-      "sha256": "a9ba7f5c5ce6ed46fbf8fc5e172b384872beed347f2dcd0ad49fef2fa92a5260"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\recovery-demo\\audit\\draft.json",
+      "sha256": "b4abefecc7b92180a74fe0c76552a16ede6cc8ae4f118ce281f094e9ec92bbd1"
     },
     "review": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\output\\runs\\recovery-demo\\audit\\review.json",
-      "sha256": "b5171ce9392a2f79d212c41138ab9f557e08c8a4930787ddfa8ec3e3bba263f5"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\recovery-demo\\audit\\review.json",
+      "sha256": "574c049251f2cab7af9bd217d78e2a96699e2eaa1d372661416b722ad986e159"
     }
   },
   "checks": [
@@ -55,5 +55,39 @@
   ],
   "human_approval_required": true,
   "status": "delivered",
-  "state_file": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\northstar-research\\.state\\runs\\recovery-demo\\state.json"
+  "approval": {
+    "run_id": "recovery-demo",
+    "approved_by": "ws",
+    "approved_at": "2026-12-13T06:04:13Z",
+    "notes": "Approved after verified checkpoint recovery.",
+    "decision": "approved_for_delivery",
+    "scope": "Research prototype output only; not investment advice."
+  },
+  "model_runtime": [
+    {
+      "role": "Report Agent",
+      "timestamp": "2026-12-13T06:04:12+00:00",
+      "provider": "deterministic",
+      "model": "deterministic-template",
+      "status": "ok",
+      "warning": null,
+      "request_id": null,
+      "prompt_sha256": "4fe16d99cf11aae656cc8c0a67dee1a976b52873b12bc9c16a4e0c7eefbd37ec",
+      "response_sha256": "cc6f83b07a6240070840d4f1e7c10f562191431f16e412f0591ddf50cd9756e0",
+      "metadata": {}
+    },
+    {
+      "role": "Critic Agent",
+      "timestamp": "2026-12-13T06:04:12+00:00",
+      "provider": "deterministic",
+      "model": "deterministic-template",
+      "status": "ok",
+      "warning": null,
+      "request_id": null,
+      "prompt_sha256": "9b7dde758eb8df8844d794fe1bc7bb5336237f3efc6c12bb3745c47ddf53c056",
+      "response_sha256": "cc6f83b07a6240070840d4f1e7c10f562191431f16e412f0591ddf50cd9756e0",
+      "metadata": {}
+    }
+  ],
+  "state_file": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\.state\\runs\\recovery-demo\\state.json"
 }

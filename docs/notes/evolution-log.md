@@ -43,8 +43,8 @@ The candidate affected `src/northstar/provider.py` and the manifest. The fixed
 eight-test suite completed successfully, and the proposal was explicitly
 adopted by `ws`. Evidence is retained in:
 
-- `output/evolution/20261213-055247-caa7d6/proposal.json`
-- `output/evolution/20261213-055247-caa7d6/evaluation.log`
+- `output/evolution/20261213-060449-bd0eab/proposal.json`
+- `output/evolution/20261213-060449-bd0eab/evaluation.log`
 - `docs/notes/evolution-adoptions.json`
 
 The rollback path is to revert the candidate commit and retain the prior active

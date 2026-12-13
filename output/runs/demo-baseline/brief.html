@@ -85,6 +85,15 @@
   </div>
 </section>
 <section>
+  <h2>Agent runtime evidence</h2>
+  <p>Report generation mode: <strong>deterministic_fallback</strong>.
+  Model-role call status is recorded below; Python checks and the independent critic remain authoritative.</p>
+  <table>
+    <thead><tr><th>Role</th><th>Provider</th><th>Model</th><th>Status</th><th>Prompt hash</th></tr></thead>
+    <tbody><tr><td>Report Agent</td><td>deterministic</td><td>deterministic-template</td><td>ok</td><td>4fe16d99cf11aae6</td></tr><tr><td>Critic Agent</td><td>deterministic</td><td>deterministic-template</td><td>ok</td><td>9b7dde758eb8df88</td></tr></tbody>
+  </table>
+</section>
+<section>
   <div class="split">
     <div><h2>Independent critic</h2><p class='ok'>Independent critic found no critical issues.</p></div>
     <div><h2>Limitations</h2><ul><li>The bundled dataset is synthetic and must not be treated as a real issuer.</li><li>The prototype does not include market prices, peer benchmarks, or forecasts.</li></ul></div>

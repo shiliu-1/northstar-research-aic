@@ -1,0 +1,8 @@
+{
+  "run_id": "model-live-demo",
+  "approved_by": "ws",
+  "approved_at": "2026-12-13T06:04:45Z",
+  "notes": "Approved after two successful live DeepSeek Agent calls and independent deterministic checks.",
+  "decision": "approved_for_delivery",
+  "scope": "Research prototype output only; not investment advice."
+}
