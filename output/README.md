@@ -1,7 +1,13 @@
 # Generated Outputs
 
-- `runs/demo-baseline/` contains the primary accepted demonstration.
-- `runs/recovery-demo/` contains the interruption-and-resume demonstration.
+Important demonstration runs:
+
+- `runs/demo-baseline/` - deterministic CSV baseline with human approval
+- `runs/model-live-demo/` - live DeepSeek Report and Critic Agents
+- `runs/recovery-demo/` - interrupted and resumed workflow
+- `runs/repair-demo/` - critic failure and repaired second draft
+- `runs/pdf-evidence-demo/` - PDF source-table extraction
+- `evolution/` - feedback candidate, test log, adoption, and rollback record
 
 Each run includes:
 
@@ -9,7 +15,7 @@ Each run includes:
 - `brief.pdf`
 - `metrics-chart.png`
 - `delivery-manifest.json`
-- `audit/` evidence, metrics, draft, critic, request, and check records
+- `audit/` evidence, checks, metrics, draft, critic, runtime, and approval records
 
 The generated research is based on synthetic demonstration data and is not
 investment advice.

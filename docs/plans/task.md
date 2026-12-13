@@ -11,9 +11,14 @@ auditable earnings brief from structured financial data.
 - Financial calculations and hard validation gates
 - A replayable multi-role agent pipeline
 - Independent critic review before delivery
+- Explicit human approval before final delivery
 - Durable run state with interruption and resume
+- A visible critic-failure and repair loop
+- Controlled Evo feedback, evaluation, adoption, and rollback
 - HTML and PDF outputs
 - Small browser demonstration interface
+- CSV and source-table PDF evidence ingestion
+- At least one successful live model-backed Report/Critic run with runtime evidence
 - Git history showing design, implementation, tests, recovery, and fixes
 
 ## Customer
@@ -31,6 +36,10 @@ can be traced back to supplied data.
 6. HTML and PDF outputs are generated together with an audit manifest.
 7. The report distinguishes facts, calculations, interpretation, and limits.
 8. Human approval remains required for research posture and external use.
+9. The delivery manifest records provider, model, finish reason, prompt/response hashes, and approval.
+10. A critic failure produces an auditable repair loop before approval.
+11. PDF evidence extraction preserves page/table/row provenance.
+12. Evo candidates require passing tests and human adoption before becoming active.
 
 ## Human-owned decisions
 

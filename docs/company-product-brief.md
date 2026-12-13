@@ -27,7 +27,7 @@ post-processing.
 Input:
 
 - Company and ticker
-- A structured CSV of annual or interim financial metrics
+- A structured CSV or source-table PDF of annual or interim financial metrics
 - A metadata file defining units, currency, period basis, as-of date, and source IDs
 
 Output:
@@ -64,6 +64,8 @@ The brief separates:
 | Independent review | Critic review contains zero unresolved critical findings |
 | Recovery | A failed run resumes from the last verified checkpoint |
 | Transparency | Facts, calculations, interpretations, and limits are separately labeled |
+| Approval | No brief becomes `delivered` without an explicit Human Owner decision |
+| Agent audit | Provider, model, status, prompt hash, response hash, and finish reason are recorded |
 
 ## Human owner
 

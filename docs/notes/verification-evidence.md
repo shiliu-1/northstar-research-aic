@@ -11,104 +11,100 @@ python -m unittest discover -s tests -v
 Observed result:
 
 ```text
-Ran 5 tests
+Ran 8 tests
 OK
 ```
 
 Covered checks:
 
-- the bundled synthetic dataset passes all required gates
-- gross profit greater than revenue is rejected
-- revenue growth, free cash flow, and latest source ID reconcile
-- the complete workflow produces HTML and PDF outputs
-- the critic passes the accepted draft
-- an interrupted run resumes from a verified checkpoint and reaches delivery
+- valid CSV evidence passes all deterministic gates
+- invalid gross profit is rejected
+- PDF source-table extraction returns the expected rows and provenance
+- financial metrics reconcile to source values
+- the complete workflow produces HTML/PDF and awaits approval
+- explicit human approval changes the run to `delivered`
+- an interrupted run resumes from a verified checkpoint
+- an intentional critic failure triggers repair and a passing second review
+- Evo feedback produces a candidate, runs tests, and records human adoption
 
 ## Baseline delivery
 
-Run:
+`output/runs/demo-baseline/` contains:
 
-```bash
-python src/run_workflow.py \
-  --company "Aurora Semiconductor" \
-  --ticker AURA \
-  --input data/raw/sample_aurora.csv \
-  --run-id demo-baseline
-```
+- `brief.html`
+- `brief.pdf`
+- `metrics-chart.png`
+- `delivery-manifest.json`
+- `audit/` evidence, checks, metrics, draft, critic review, and approval
 
-Verified outputs:
+The manifest records `status=delivered`, the explicit approver, approval time,
+artifact hashes, checks, and model-runtime evidence.
 
-- `output/runs/demo-baseline/brief.html`
-- `output/runs/demo-baseline/brief.pdf`
-- `output/runs/demo-baseline/metrics-chart.png`
-- `output/runs/demo-baseline/delivery-manifest.json`
+## Live model demonstration
 
-PDF verification:
+`output/runs/model-live-demo/` records:
 
-- A4 page size
-- two pages
-- one chart image on page 1
-- text extraction includes the evidence table, research interpretation, critic result,
-  limitations, source IDs, and page footer
+- Report Agent provider `deepseek-local`
+- Critic Agent provider `deepseek-local`
+- model `deepseek-flash`
+- successful finish reason for both calls
+- prompt and response hashes
+- token usage and reasoning-token details in the JSON audit
+- final narrative generation mode `model`
 
-Critic result:
+The local credential is read from `.codex/auth.json` and is never copied into
+the repository, outputs, manifests, or logs.
 
-```json
-{
-  "critical_count": 0,
-  "findings": [],
-  "verdict": "pass"
-}
-```
+## Critic repair demonstration
+
+`output/runs/repair-demo/` records:
+
+- first draft with an intentionally missing source
+- `repair_requested` event
+- repaired second draft
+- independent critic verdict `pass`
+- human approval and final delivery
+
+## PDF evidence demonstration
+
+`output/runs/pdf-evidence-demo/` records:
+
+- source format `pdf`
+- `pdfplumber_table_extraction`
+- four extracted periods
+- preserved source IDs
+- deterministic checks, critic review, approval, and final delivery
 
 ## Recovery evidence
 
-The first command intentionally stops after `collect_evidence`:
-
-```bash
-python src/run_workflow.py \
-  --company "Aurora Semiconductor" \
-  --ticker AURA \
-  --input data/raw/sample_aurora.csv \
-  --run-id recovery-demo \
-  --fail-after collect_evidence
-```
-
-Observed status: `interrupted`, exit code `75`.
-
-The second command resumes the same project:
-
-```bash
-python src/run_workflow.py \
-  --company "Aurora Semiconductor" \
-  --ticker AURA \
-  --input data/raw/sample_aurora.csv \
-  --run-id recovery-demo \
-  --resume
-```
-
-Observed status: `delivered`.
-
-The durable state record contains:
+`output/runs/recovery-demo/` records:
 
 - `run_interrupted` after `collect_evidence`
 - `state_loaded` on resume
-- subsequent analysis, report, critic, render, and verification checkpoints
-- `run_delivered`
+- verified checkpoint reuse
+- `awaiting_human_approval`
+- approval event and `run_delivered`
+
+## Evo evidence
+
+`docs/notes/evolution-adoptions.json` and `output/evolution/` retain:
+
+- linked customer feedback
+- candidate affected components
+- fixed test command and full evaluation log
+- supported/unsupported decision
+- human adoption approval
+- rollback statement
 
 ## Web demonstration
 
-The local server was started and tested:
+The local server supports:
 
-- `GET /` returned HTTP 200
-- `POST /api/run` started a run
-- polling reported `delivered`
-- the generated HTML result downloaded over the local server with HTTP 200
-
-Start command:
-
-```bash
-python src/demo_server.py
-```
+- `GET /` for the standalone frontend
+- `POST /api/run` to start CSV/PDF runs
+- status polling
+- `POST /api/approve/<run-id>` for the human approval gate
+- `POST /api/evolution/<run-id>` for an Evo proposal
+- download links for HTML, PDF, chart, and manifest
 
 URL: `http://127.0.0.1:8765`

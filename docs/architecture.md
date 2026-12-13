@@ -15,13 +15,17 @@ The prototype composes:
 - **Parallel** validation checks for schema, arithmetic, provenance, and delivery.
 - **Delegation** from the orchestrator to bounded role agents; ownership never
   transfers away from the controller.
+- **Evaluator-Optimizer** includes an intentional repair fixture proving that a
+  failed critic review causes a complete report redraft before the gate reopens.
+- **Evo** treats customer feedback as evidence, generates a bounded candidate,
+  runs fixed tests, and requires human approval before adoption or rollback.
 
 ## Roles
 
 | Role | Inputs | Outputs | Tools / knowledge | Permissions |
 |---|---|---|---|---|
 | Orchestrator | Customer request, dataset, run state | Dispatch decisions, checkpoints, final manifest | Python workflow controller, state store | Advance stages, retry within budget, stop |
-| Evidence Agent | Raw CSV and metadata | Normalized rows, source map, evidence packet | CSV parser, provenance rules | Read inputs; write evidence artifact |
+| Evidence Agent | Raw CSV/PDF and metadata | Normalized rows, source map, extraction log, evidence packet | CSV parser, pdfplumber table extractor, provenance rules | Read inputs; write evidence artifact |
 | Analysis Agent | Evidence packet | Revenue growth, margins, cash conversion, leverage, EPS | Python arithmetic library | Read evidence; write metrics artifact |
 | Report Agent | Metrics, evidence, critic findings | Draft narrative and report structure | Report prompt, earnings-brief skill | Write draft only |
 | Critic Agent | Draft, evidence, metrics, checks | Findings, severity, acceptance verdict | Independent review prompt and Python checks | Block delivery; cannot rewrite the draft |
@@ -40,6 +44,7 @@ Python owns:
 - input and artifact hashes
 - checkpoint ordering and resume eligibility
 - retry and round limits
+- the `awaiting_approval` to `delivered` transition
 - the final delivery gate
 
 Markdown prompts and skills guide language-model behavior, but they cannot
@@ -58,6 +63,34 @@ stage records:
 On recovery, the orchestrator loads the state, verifies completed artifacts,
 and resumes from the first incomplete stage. Raw inputs are never modified.
 
+The human approval gate is a real workflow stage. Technical checks can only
+produce `awaiting_approval`; `approve_run.py` records the owner, timestamp,
+scope, and notes before final delivery is written.
+
+## Multi-format evidence
+
+The Evidence Agent accepts:
+
+- structured CSV with explicit row-level source IDs
+- a PDF containing a labeled `NORTHSTAR SOURCE TABLE`
+
+For PDF input, `pdfplumber` extracts table rows and records page/table/row
+provenance. Missing source IDs receive deterministic page-based identifiers.
+
+## Model runtime evidence
+
+The provider layer supports deterministic, local DeepSeek, Kimi OAuth, and
+OpenAI-compatible modes. Each model call records:
+
+- provider and model
+- success/failure status and warning
+- prompt SHA-256 and response SHA-256
+- finish reason and token/reasoning usage
+
+The live model demo uses DeepSeek for both Report and Critic roles. Credentials
+are read from the local Codex configuration and are never copied into project
+artifacts.
+
 ## Human approval
 
 The human retains:
@@ -70,3 +103,10 @@ The human retains:
 
 The prototype cannot execute trades, approve credit, or claim that a security is
 a buy or sell.
+
+## Evolution
+
+The Evo loop does not edit the system automatically. It captures customer
+feedback, creates a candidate proposal with affected components and rollback,
+runs the fixed test suite, and records explicit human adoption. This keeps
+system improvement auditable and reversible.
