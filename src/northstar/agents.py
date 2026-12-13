@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import hashlib
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,54 @@ def _pct(value: float | None) -> str:
 
 def _money(value: float | None) -> str:
     return "n/a" if value is None else f"{value:,.1f}"
+
+
+def _digest(payload: Any) -> str:
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _parse_json_object(text: str) -> dict[str, Any] | None:
+    candidate = text.strip()
+    if candidate.startswith("```"):
+        lines = candidate.splitlines()
+        candidate = "\n".join(lines[1:-1]).strip()
+    start = candidate.find("{")
+    end = candidate.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        parsed = json.loads(candidate[start : end + 1])
+    except json.JSONDecodeError:
+        return None
+    return parsed if isinstance(parsed, dict) else None
+
+
+def _model_audit(
+    role: str, payload: dict[str, Any], response: Any
+) -> dict[str, Any]:
+    return {
+        "role": role,
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "provider": response.provider,
+        "model": response.model,
+        "status": response.status,
+        "warning": response.warning,
+        "request_id": response.request_id,
+        "prompt_sha256": _digest(payload),
+        "response_sha256": _digest(response.text),
+        "metadata": response.metadata or {},
+    }
+
+
+def _model_evidence(evidence: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "company": evidence["company"],
+        "ticker": evidence["ticker"],
+        "metadata": evidence["metadata"],
+        "rows": evidence["rows"],
+        "limitations": evidence["limitations"],
+    }
 
 
 class EvidenceAgent:
@@ -48,20 +98,19 @@ class ReportAgent:
         evidence: dict[str, Any],
         metrics: dict[str, Any],
         repair_findings: list[dict[str, Any]] | None = None,
+        simulate_critic_failure: bool = False,
     ) -> dict[str, Any]:
-        response = self.provider.complete(
-            "report",
-            self.system_prompt,
-            {
-                "evidence": evidence,
-                "metrics": metrics,
-                "repair_findings": repair_findings or [],
-            },
-        )
+        payload = {
+            "evidence": _model_evidence(evidence),
+            "metrics": metrics,
+            "repair_findings": repair_findings or [],
+            "simulate_critic_failure": simulate_critic_failure,
+        }
+        response = self.provider.complete("report", self.system_prompt, payload)
 
         latest = metrics["latest"]
         change = metrics["change"]
-        paragraphs = [
+        fallback_paragraphs = [
             (
                 f"On the synthetic demonstration dataset, {metrics['company']} "
                 f"({metrics['ticker']}) generated {_money(latest['revenue'])} of revenue "
@@ -88,17 +137,41 @@ class ReportAgent:
             ),
         ]
         if repair_findings:
-            paragraphs.append(
+            fallback_paragraphs.append(
                 "The draft was revised after critic review. Resolved findings are listed in "
                 "the audit review record."
             )
+        if simulate_critic_failure and not repair_findings:
+            fallback_paragraphs[0] = (
+                f"{metrics['company']} ({metrics['ticker']}) generated "
+                f"{_money(latest['revenue'])} of revenue in {latest['period']}, growing "
+                f"{_pct(latest['revenue_growth'])} from the prior period."
+            )
+
+        paragraphs = fallback_paragraphs
+        generation_mode = "deterministic_fallback"
+        parsed_model = _parse_json_object(response.text)
+        if response.status == "ok" and parsed_model:
+            model_paragraphs = parsed_model.get("paragraphs")
+            if (
+                isinstance(model_paragraphs, list)
+                and 3 <= len(model_paragraphs) <= 8
+                and all(
+                    isinstance(item, str) and len(item.strip()) >= 25
+                    for item in model_paragraphs
+                )
+            ):
+                paragraphs = [item.strip() for item in model_paragraphs]
+                generation_mode = "model"
 
         return {
             "role": self.name,
             "provider": response.provider,
             "model": response.model,
             "provider_warning": response.warning,
+            "model_audit": _model_audit("Report Agent", payload, response),
             "model_commentary": response.text,
+            "generation_mode": generation_mode,
             "paragraphs": paragraphs,
             "key_figures": {
                 "latest_revenue": latest["revenue"],
@@ -173,17 +246,50 @@ class CriticAgent:
                 )
             )
 
+        critic_payload = {
+            "draft": {
+                "paragraphs": draft["paragraphs"],
+                "key_figures": draft["key_figures"],
+            },
+            "evidence": _model_evidence(evidence),
+            "metrics": metrics,
+        }
         response = self.provider.complete(
             "critic",
             self.system_prompt,
-            {"draft": draft, "evidence": evidence, "metrics": metrics},
+            critic_payload,
         )
+        model_findings: list[dict[str, Any]] = []
+        parsed_model = _parse_json_object(response.text)
+        if response.status == "ok" and parsed_model:
+            raw_findings = parsed_model.get("findings")
+            if isinstance(raw_findings, list):
+                for finding in raw_findings:
+                    if not isinstance(finding, dict):
+                        continue
+                    severity = str(finding.get("severity", "warning")).lower()
+                    if severity not in {"critical", "warning"}:
+                        severity = "warning"
+                    message = str(finding.get("message", "")).strip()
+                    if not message:
+                        continue
+                    model_findings.append(
+                        {
+                            "severity": severity,
+                            "code": f"model_{finding.get('code', 'finding')}",
+                            "message": message,
+                            "evidence": finding.get("evidence", {}),
+                        }
+                    )
+        findings.extend(model_findings)
         payload = {
             "role": self.name,
             "provider": response.provider,
             "model": response.model,
             "provider_warning": response.warning,
+            "model_audit": _model_audit("Critic Agent", critic_payload, response),
             "model_commentary": response.text,
+            "model_findings": model_findings,
             "findings": findings,
             "critical_count": sum(
                 1 for finding in findings if finding["severity"] == "critical"

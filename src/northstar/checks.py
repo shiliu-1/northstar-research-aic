@@ -150,24 +150,45 @@ def load_evidence(
     metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     errors: list[str] = []
     rows: list[dict[str, Any]] = []
+    extraction_log: dict[str, Any] = {}
+    input_format = input_path.suffix.lower().lstrip(".")
 
-    with input_path.open("r", encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream)
-        headers = tuple(reader.fieldnames or ())
-        missing = [name for name in REQUIRED_COLUMNS if name not in headers]
-        if missing:
-            raise ValidationBlocked(f"Missing required columns: {', '.join(missing)}")
+    if input_format == "pdf":
+        from .pdf_extraction import extract_pdf_rows
 
-        for line_number, raw in enumerate(reader, start=2):
-            row: dict[str, Any] = {"period": str(raw["period"]).strip()}
-            row["source_id"] = str(raw["source_id"]).strip()
-            for column in NUMERIC_COLUMNS:
-                try:
-                    row[column] = _number(str(raw[column]))
-                except (TypeError, ValueError):
-                    errors.append(f"Line {line_number}: {column} is not numeric")
-                    row[column] = 0.0
-            rows.append(row)
+        extracted = extract_pdf_rows(input_path)
+        raw_rows = extracted["rows"]
+        extraction_log = {
+            "method": "pdfplumber_table_extraction",
+            "pages_inspected": extracted["pages_inspected"],
+            "tables": extracted["extraction_log"],
+        }
+    elif input_format == "csv":
+        with input_path.open("r", encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            headers = tuple(reader.fieldnames or ())
+            missing = [name for name in REQUIRED_COLUMNS if name not in headers]
+            if missing:
+                raise ValidationBlocked(
+                    f"Missing required columns: {', '.join(missing)}"
+                )
+            raw_rows = list(reader)
+        extraction_log = {"method": "csv_dict_reader", "tables": []}
+    else:
+        raise ValidationBlocked(
+            f"Unsupported input format '{input_format}'. Use CSV or PDF."
+        )
+
+    for line_number, raw in enumerate(raw_rows, start=2):
+        row: dict[str, Any] = {"period": str(raw["period"]).strip()}
+        row["source_id"] = str(raw.get("source_id", "")).strip()
+        for column in NUMERIC_COLUMNS:
+            try:
+                row[column] = _number(str(raw[column]))
+            except (TypeError, ValueError):
+                errors.append(f"Line {line_number}: {column} is not numeric")
+                row[column] = 0.0
+        rows.append(row)
 
     if errors:
         raise ValidationBlocked("; ".join(errors))
@@ -183,6 +204,8 @@ def load_evidence(
         "ticker": ticker,
         "metadata": metadata,
         "rows": rows,
+        "input_format": input_format,
+        "extraction": extraction_log,
         "checks": [check.as_dict() for check in checks],
         "input_sha256": sha256_file(input_path),
         "metadata_sha256": sha256_file(metadata_path),

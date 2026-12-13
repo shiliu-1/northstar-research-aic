@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from northstar.models import SimulatedInterruption, ValidationBlocked, WorkflowRequest
+from northstar.provider import build_provider
 from northstar.workflow import Workflow, create_run_id
 
 
@@ -20,6 +21,17 @@ def main() -> int:
     parser.add_argument("--metadata", default=None)
     parser.add_argument("--run-id", default=None)
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--provider",
+        choices=[
+            "deterministic",
+            "deepseek-local",
+            "kimi-oauth",
+            "openai-compatible",
+        ],
+        default="deterministic",
+    )
+    parser.add_argument("--repair-demo", action="store_true")
     parser.add_argument(
         "--fail-after",
         choices=[
@@ -52,9 +64,15 @@ def main() -> int:
         meta_path=metadata_path,
         run_id=args.run_id or create_run_id(),
         resume=args.resume,
+        provider_mode=args.provider,
+        repair_demo=args.repair_demo,
     )
     try:
-        result = Workflow(request, ROOT).run(fail_after=args.fail_after, resume=args.resume)
+        result = Workflow(
+            request,
+            ROOT,
+            provider=build_provider(args.provider),
+        ).run(fail_after=args.fail_after, resume=args.resume)
     except SimulatedInterruption as exc:
         print(json.dumps({"run_id": request.run_id, "status": "interrupted", "message": str(exc)}, indent=2))
         return 75

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from northstar.models import SimulatedInterruption, WorkflowRequest
-from northstar.workflow import Workflow
+from northstar.workflow import Workflow, approve_run
 
 
 class WorkflowTests(unittest.TestCase):
@@ -34,6 +34,15 @@ class WorkflowTests(unittest.TestCase):
                 state_root=root,
             )
             result = workflow.run()
+            self.assertEqual(result["status"], "awaiting_approval")
+            result = approve_run(
+                ROOT,
+                "test-delivery",
+                "Test Owner",
+                "Approve for automated verification.",
+                output_root=root / "output",
+                state_root=root,
+            )
             self.assertEqual(result["status"], "delivered")
             html_path = Path(result["html"])
             pdf_path = Path(result["pdf"])
@@ -62,6 +71,15 @@ class WorkflowTests(unittest.TestCase):
                 state_root=root,
             )
             result = resumed.run()
+            self.assertEqual(result["status"], "awaiting_approval")
+            result = approve_run(
+                ROOT,
+                "test-recovery",
+                "Test Owner",
+                "Approve after recovery.",
+                output_root=root / "output",
+                state_root=root,
+            )
             self.assertEqual(result["status"], "delivered")
             state = json.loads(
                 (root / ".state" / "runs" / "test-recovery" / "state.json").read_text(
@@ -71,6 +89,42 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(state["status"], "delivered")
             self.assertIn("run_interrupted", [event["event"] for event in state["events"]])
             self.assertIn("state_loaded", [event["event"] for event in state["events"]])
+            self.assertIn(
+                "awaiting_human_approval",
+                [event["event"] for event in state["events"]],
+            )
+
+    def test_critic_repair_loop(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            request = WorkflowRequest(
+                company="Aurora Semiconductor",
+                ticker="AURA",
+                input_path=ROOT / "data" / "raw" / "sample_aurora.csv",
+                meta_path=ROOT / "data" / "raw" / "sample_aurora_meta.json",
+                run_id="test-repair",
+                repair_demo=True,
+            )
+            workflow = Workflow(
+                request,
+                ROOT,
+                output_root=root / "output",
+                state_root=root,
+            )
+            result = workflow.run()
+            self.assertEqual(result["status"], "awaiting_approval")
+            state = json.loads(
+                (root / ".state" / "runs" / "test-repair" / "state.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(state["repair_rounds"], 1)
+            events = [event["event"] for event in state["events"]]
+            self.assertIn("repair_requested", events)
+            review = json.loads(
+                (root / "output" / "audit" / "review.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(review["verdict"], "pass")
 
 
 if __name__ == "__main__":

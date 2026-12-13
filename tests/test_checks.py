@@ -44,6 +44,21 @@ class CheckTests(unittest.TestCase):
         )
         self.assertEqual(metrics["latest_source_id"], "SYN-AURA-FY2025")
 
+    def test_pdf_source_table_is_extracted(self) -> None:
+        pdf_path = ROOT / "data" / "raw" / "sample_aurora_source.pdf"
+        evidence = load_evidence(
+            pdf_path,
+            self.meta_path,
+            "Aurora Semiconductor",
+            "AURA",
+        )
+        self.assertEqual(evidence["input_format"], "pdf")
+        self.assertEqual(len(evidence["rows"]), 4)
+        self.assertEqual(evidence["rows"][-1]["source_id"], "SYN-AURA-FY2025")
+        self.assertEqual(
+            evidence["extraction"]["method"], "pdfplumber_table_extraction"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

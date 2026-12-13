@@ -136,6 +136,18 @@ class StateStore:
         self._event("run_delivered", actor="Orchestrator")
         self.save()
 
+    def await_human_approval(self) -> None:
+        assert self.state is not None
+        self.state["status"] = "awaiting_approval"
+        self.state["current_step"] = "human_approval"
+        self.state["updated_at"] = utc_now()
+        self._event(
+            "awaiting_human_approval",
+            actor="Orchestrator",
+            details={"required_role": "Human Owner"},
+        )
+        self.save()
+
     def block(self, stage: str, message: str) -> None:
         assert self.state is not None
         self.state["status"] = "blocked"

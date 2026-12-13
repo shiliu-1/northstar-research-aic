@@ -16,7 +16,7 @@ from .reporting import (
     render_pdf,
     write_delivery_manifest,
 )
-from .state import StateStore
+from .state import StateStore, request_hash, utc_now
 
 
 def create_run_id() -> str:
@@ -47,7 +47,7 @@ class Workflow:
         )
         self.state_project_root = state_root.resolve() if state_root else self.project_root
         self.store = StateStore(self.state_project_root, request.run_id)
-        self.provider = provider or build_provider()
+        self.provider = provider or build_provider(request.provider_mode)
         self.evidence_agent = EvidenceAgent()
         self.analysis_agent = AnalysisAgent()
         self.report_agent = ReportAgent(
@@ -67,9 +67,7 @@ class Workflow:
         if resume:
             self.store.load()
             assert self.store.state is not None
-            if self.store.state["request_hash"] != __import__(
-                "northstar.state", fromlist=["request_hash"]
-            ).request_hash(request_payload):
+            if self.store.state["request_hash"] != request_hash(request_payload):
                 raise ValidationBlocked(
                     "Resume request does not match the original company, ticker, or inputs."
                 )
@@ -85,6 +83,18 @@ class Workflow:
             if self.store.is_complete(stage):
                 cursor += 1
                 continue
+            if stage == "human_approval":
+                approval_path = self.audit_dir / "approval.json"
+                if not approval_path.is_file():
+                    self.store.await_human_approval()
+                    return self._result("awaiting_approval")
+                self.store.checkpoint(
+                    stage,
+                    "Human Owner",
+                    [self._relative(approval_path)],
+                )
+                cursor += 1
+                continue
             try:
                 artifacts = self._run_stage(stage)
                 actor = {
@@ -95,6 +105,7 @@ class Workflow:
                     "critic_review": "Critic Agent",
                     "render_delivery": "Renderer Agent",
                     "verify_delivery": "Orchestrator",
+                    "finalize_delivery": "Orchestrator",
                 }[stage]
                 self.store.checkpoint(stage, actor, artifacts)
 
@@ -130,14 +141,7 @@ class Workflow:
         manifest["status"] = "delivered"
         manifest["state_file"] = str(self.store.state_path)
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        return {
-            "run_id": self.request.run_id,
-            "status": "delivered",
-            "output_dir": str(self.output_root),
-            "html": str(self.output_root / "brief.html"),
-            "pdf": str(self.output_root / "brief.pdf"),
-            "manifest": str(manifest_path),
-        }
+        return self._result("delivered")
 
     def _run_stage(self, stage: str) -> list[str]:
         if stage == "validate_request":
@@ -182,7 +186,15 @@ class Workflow:
             metrics = self._load_artifact("metrics.json")
             assert self.store.state is not None
             findings = self.store.state.get("repair_findings", [])
-            draft = self.report_agent.draft(evidence, metrics, findings)
+            draft = self.report_agent.draft(
+                evidence,
+                metrics,
+                findings,
+                simulate_critic_failure=(
+                    self.request.repair_demo
+                    and self.store.state.get("repair_rounds", 0) == 0
+                ),
+            )
             path = self.audit_dir / "draft.json"
             write_json(path, draft)
             return [self._relative(path)]
@@ -227,6 +239,7 @@ class Workflow:
             if not chart_path.is_file() or chart_path.stat().st_size < 1000:
                 errors.append("Metrics chart missing or too small")
             review = self._load_artifact("review.json")
+            draft = self._load_artifact("draft.json")
             if review["verdict"] != "pass":
                 errors.append("Critic review did not pass")
             if errors:
@@ -255,8 +268,24 @@ class Workflow:
                     {"name": name, "ok": value}
                     for name, value in check_results.items()
                 ],
+                status="awaiting_approval",
+                model_runtime=[
+                    draft.get("model_audit", {}),
+                    review.get("model_audit", {}),
+                ],
             )
             return [self._relative(path)]
+
+        if stage == "finalize_delivery":
+            approval = self._load_artifact("approval.json")
+            manifest_path = self.output_root / "delivery-manifest.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["status"] = "delivered"
+            manifest["approval"] = approval
+            manifest_path.write_text(
+                json.dumps(manifest, indent=2), encoding="utf-8"
+            )
+            return [self._relative(manifest_path)]
 
         raise ValueError(f"Unknown stage: {stage}")
 
@@ -265,3 +294,65 @@ class Workflow:
 
     def _relative(self, path: Path) -> str:
         return str(path.resolve().relative_to(self.state_project_root.resolve()))
+
+    def _result(self, status: str) -> dict[str, Any]:
+        return {
+            "run_id": self.request.run_id,
+            "status": status,
+            "output_dir": str(self.output_root),
+            "html": str(self.output_root / "brief.html"),
+            "pdf": str(self.output_root / "brief.pdf"),
+            "manifest": str(self.output_root / "delivery-manifest.json"),
+        }
+
+
+def approve_run(
+    project_root: Path,
+    run_id: str,
+    approved_by: str,
+    notes: str = "",
+    output_root: Path | None = None,
+    state_root: Path | None = None,
+) -> dict[str, Any]:
+    """Record explicit human approval and complete the delivery gate."""
+    project_root = project_root.resolve()
+    state_base = state_root.resolve() if state_root else project_root
+    state_path = state_base / ".state" / "runs" / run_id / "state.json"
+    if not state_path.is_file():
+        raise FileNotFoundError(f"Run state not found: {state_path}")
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    if state.get("status") not in {"awaiting_approval", "running", "delivered"}:
+        raise ValidationBlocked(
+            f"Run cannot be approved from status '{state.get('status')}'."
+        )
+    if not approved_by.strip():
+        raise ValidationBlocked("Human approver name is required.")
+
+    request_data = state["request"]
+    request = WorkflowRequest(
+        company=request_data["company"],
+        ticker=request_data["ticker"],
+        input_path=Path(request_data["input_path"]),
+        meta_path=Path(request_data["meta_path"]),
+        run_id=run_id,
+        resume=True,
+        provider_mode=request_data.get("provider_mode", "deterministic"),
+        repair_demo=bool(request_data.get("repair_demo", False)),
+    )
+    workflow = Workflow(
+        request,
+        project_root,
+        provider=build_provider(request.provider_mode),
+        output_root=output_root,
+        state_root=state_base,
+    )
+    approval = {
+        "run_id": run_id,
+        "approved_by": approved_by.strip(),
+        "approved_at": utc_now(),
+        "notes": notes.strip(),
+        "decision": "approved_for_delivery",
+        "scope": "Research prototype output only; not investment advice.",
+    }
+    write_json(workflow.audit_dir / "approval.json", approval)
+    return workflow.run(resume=True)

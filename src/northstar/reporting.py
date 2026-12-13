@@ -215,6 +215,19 @@ def render_html(
         f"<li>{html.escape(item)}</li>" for item in evidence["limitations"]
     )
     chart_data = _data_uri(chart_path)
+    runtime_rows = "".join(
+        (
+            "<tr>"
+            f"<td>{html.escape(str(item.get('role', 'Agent')))}</td>"
+            f"<td>{html.escape(str(item.get('provider', 'unknown')))}</td>"
+            f"<td>{html.escape(str(item.get('model') or 'template'))}</td>"
+            f"<td>{html.escape(str(item.get('status', 'unknown')))}</td>"
+            f"<td>{html.escape(str(item.get('prompt_sha256', ''))[:16])}</td>"
+            "</tr>"
+        )
+        for item in (draft.get("model_audit"), review.get("model_audit"))
+        if item
+    )
 
     document = f"""<!doctype html>
 <html lang="en">
@@ -301,6 +314,15 @@ def render_html(
       </div>
     </div>
   </div>
+</section>
+<section>
+  <h2>Agent runtime evidence</h2>
+  <p>Report generation mode: <strong>{html.escape(draft.get('generation_mode', 'unknown'))}</strong>.
+  Model-role call status is recorded below; Python checks and the independent critic remain authoritative.</p>
+  <table>
+    <thead><tr><th>Role</th><th>Provider</th><th>Model</th><th>Status</th><th>Prompt hash</th></tr></thead>
+    <tbody>{runtime_rows}</tbody>
+  </table>
 </section>
 <section>
   <div class="split">
@@ -472,6 +494,44 @@ def render_pdf(
     )
     story.append(table)
     story.append(Spacer(1, 8))
+    story.append(Paragraph("Agent runtime evidence", h2_style))
+    runtime_data = [["Role", "Provider", "Model", "Status", "Prompt hash"]]
+    for item in (draft.get("model_audit"), review.get("model_audit")):
+        if not item:
+            continue
+        runtime_data.append(
+            [
+                str(item.get("role", "Agent")),
+                str(item.get("provider", "unknown")),
+                str(item.get("model") or "template"),
+                str(item.get("status", "unknown")),
+                str(item.get("prompt_sha256", ""))[:16],
+            ]
+        )
+    runtime_table = Table(runtime_data, colWidths=[30 * mm, 35 * mm, 40 * mm, 30 * mm, 39 * mm])
+    runtime_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(PALETTE["paper"])),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor(PALETTE["line"])),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ]
+        )
+    )
+    story.extend(
+        [
+            Paragraph(
+                "Report generation mode: "
+                + html.escape(draft.get("generation_mode", "unknown")),
+                body_style,
+            ),
+            runtime_table,
+            Spacer(1, 8),
+        ]
+    )
     story.append(Paragraph("Critic and limitations", h2_style))
     if review["findings"]:
         for finding in review["findings"]:
@@ -507,6 +567,9 @@ def write_delivery_manifest(
     run_id: str,
     artifacts: dict[str, Path],
     checks: list[dict[str, Any]],
+    status: str = "awaiting_approval",
+    approval: dict[str, Any] | None = None,
+    model_runtime: list[dict[str, Any]] | None = None,
 ) -> None:
     from .checks import sha256_file
 
@@ -521,5 +584,8 @@ def write_delivery_manifest(
         },
         "checks": checks,
         "human_approval_required": True,
+        "status": status,
+        "approval": approval,
+        "model_runtime": model_runtime or [],
     }
     output_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")

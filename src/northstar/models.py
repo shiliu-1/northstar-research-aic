@@ -29,6 +29,8 @@ STAGES = (
     "critic_review",
     "render_delivery",
     "verify_delivery",
+    "human_approval",
+    "finalize_delivery",
 )
 
 
@@ -40,6 +42,8 @@ class WorkflowRequest:
     meta_path: Path
     run_id: str
     resume: bool = False
+    provider_mode: str = "deterministic"
+    repair_demo: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -48,6 +52,8 @@ class WorkflowRequest:
             "input_path": str(self.input_path),
             "meta_path": str(self.meta_path),
             "run_id": self.run_id,
+            "provider_mode": self.provider_mode,
+            "repair_demo": self.repair_demo,
         }
 
 

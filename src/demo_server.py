@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from northstar.models import WorkflowRequest
-from northstar.workflow import Workflow, create_run_id
+from northstar.evolution import propose
+from northstar.workflow import Workflow, approve_run, create_run_id
 
 
 RUNS: dict[str, dict] = {}
@@ -36,6 +37,42 @@ class Handler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.NOT_FOUND, b"Not found", "text/plain")
 
     def do_POST(self) -> None:  # noqa: N802
+        if self.path.startswith("/api/approve/"):
+            run_id = self.path.rsplit("/", 1)[-1]
+            length = int(self.headers.get("Content-Length", "0"))
+            try:
+                payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                result = approve_run(
+                    ROOT,
+                    run_id,
+                    str(payload.get("approved_by") or "Human Owner"),
+                    str(payload.get("notes") or "Approved in the demo interface."),
+                )
+                RUNS[run_id] = result
+                self._send_json(result)
+            except Exception as exc:
+                self._send_json(
+                    {"status": "blocked", "message": str(exc), "run_id": run_id},
+                    HTTPStatus.BAD_REQUEST,
+                )
+            return
+        if self.path.startswith("/api/evolution/"):
+            run_id = self.path.rsplit("/", 1)[-1]
+            length = int(self.headers.get("Content-Length", "0"))
+            try:
+                payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                proposal = propose(
+                    ROOT,
+                    run_id,
+                    str(payload.get("feedback") or ""),
+                )
+                self._send_json(proposal, HTTPStatus.CREATED)
+            except Exception as exc:
+                self._send_json(
+                    {"status": "blocked", "message": str(exc), "run_id": run_id},
+                    HTTPStatus.BAD_REQUEST,
+                )
+            return
         if self.path != "/api/run":
             self._send(HTTPStatus.NOT_FOUND, b"Not found", "text/plain")
             return
@@ -47,20 +84,40 @@ class Handler(BaseHTTPRequestHandler):
             return
         company = str(payload.get("company") or "Aurora Semiconductor").strip()
         ticker = str(payload.get("ticker") or "AURA").strip().upper()
+        provider_mode = str(payload.get("provider") or "deterministic")
+        if provider_mode not in {
+            "deterministic",
+            "deepseek-local",
+            "kimi-oauth",
+            "openai-compatible",
+        }:
+            provider_mode = "deterministic"
+        input_format = str(payload.get("input_format") or "csv").lower()
+        if input_format == "pdf":
+            input_path = ROOT / "data" / "raw" / "sample_aurora_source.pdf"
+        else:
+            input_path = ROOT / "data" / "raw" / "sample_aurora.csv"
         run_id = create_run_id()
-        RUNS[run_id] = {"status": "running", "company": company, "ticker": ticker}
+        RUNS[run_id] = {
+            "status": "running",
+            "company": company,
+            "ticker": ticker,
+            "provider": provider_mode,
+            "input_format": input_format,
+        }
 
         def execute() -> None:
             try:
                 request = WorkflowRequest(
                     company=company,
                     ticker=ticker,
-                    input_path=ROOT / "data" / "raw" / "sample_aurora.csv",
+                    input_path=input_path,
                     meta_path=ROOT / "data" / "raw" / "sample_aurora_meta.json",
                     run_id=run_id,
+                    provider_mode=provider_mode,
+                    repair_demo=bool(payload.get("repair_demo")),
                 )
                 result = Workflow(request, ROOT).run()
-                result["status"] = "delivered"
                 RUNS[run_id] = result
             except Exception as exc:  # Server boundary should return a readable error.
                 RUNS[run_id] = {

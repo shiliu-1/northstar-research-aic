@@ -15,9 +15,11 @@
   .panel { background:white; border:1px solid var(--line); border-radius:18px; padding:28px; margin-top:20px; box-shadow:0 10px 32px rgba(16,42,67,.08); }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   label { display:block; font-size:13px; color:#627d98; margin-bottom:6px; }
-  input { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:9px; font-size:15px; }
+  input, select, textarea { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:9px; font-size:15px; }
+  textarea { min-height:90px; resize:vertical; }
   button { margin-top:18px; background:var(--blue); color:white; border:0; border-radius:10px; padding:12px 18px; font-weight:bold; cursor:pointer; }
   button:disabled { opacity:.55; cursor:wait; }
+  button.approve { background:#2f855a; }
   pre { white-space:pre-wrap; background:#f8fafc; border:1px solid var(--line); padding:14px; border-radius:10px; }
   .links a { display:inline-block; margin:8px 14px 0 0; color:var(--blue); font-weight:bold; }
   .flow { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
@@ -30,22 +32,47 @@
   <div class="hero">
     <h1>Northstar Research</h1>
     <p>Evidence-grounded earnings research with deterministic checks and independent review.</p>
-    <div class="flow"><span>Evidence</span><span>Analysis</span><span>Report</span><span>Critic</span><span>Delivery</span></div>
+    <div class="flow"><span>Evidence</span><span>Analysis</span><span>Report Agent</span><span>Critic Agent</span><span>Human approval</span><span>Delivery</span><span>Evo</span></div>
   </div>
   <div class="panel">
     <h2>Run an Evidence Brief</h2>
     <div class="grid">
       <div><label for="company">Company</label><input id="company" value="Aurora Semiconductor"></div>
       <div><label for="ticker">Ticker</label><input id="ticker" value="AURA"></div>
+      <div>
+        <label for="inputFormat">Evidence source</label>
+        <select id="inputFormat"><option value="csv">Structured CSV</option><option value="pdf">PDF source table</option></select>
+      </div>
+      <div>
+        <label for="provider">Agent provider</label>
+        <select id="provider">
+          <option value="deterministic">Deterministic demo</option>
+          <option value="deepseek-local">DeepSeek via local Codex auth</option>
+          <option value="kimi-oauth">Kimi OAuth (if entitled)</option>
+          <option value="openai-compatible">OpenAI-compatible API</option>
+        </select>
+      </div>
     </div>
+    <label style="margin-top:14px"><input type="checkbox" id="repairDemo" style="width:auto;margin-right:8px">Run a critic-failure and repair demonstration</label>
     <button id="run">Run workflow</button>
     <div id="result" style="margin-top:18px"><p>No run started.</p></div>
+    <div id="feedbackPanel" style="display:none;margin-top:18px">
+      <label for="feedback">Customer feedback for the Evo stage</label>
+      <textarea id="feedback" placeholder="Describe one concrete issue or desired improvement."></textarea>
+      <button id="evolve">Create evolution proposal</button>
+      <pre id="evolutionResult" style="display:none"></pre>
+    </div>
   </div>
 </main>
 <script>
 const runButton = document.querySelector('#run');
 const result = document.querySelector('#result');
+const feedbackPanel = document.querySelector('#feedbackPanel');
+const feedbackInput = document.querySelector('#feedback');
+const evolveButton = document.querySelector('#evolve');
+const evolutionResult = document.querySelector('#evolutionResult');
 let timer;
+let activeRunId;
 async function poll(runId) {
   const response = await fetch('/api/status/' + encodeURIComponent(runId));
   const data = await response.json();
@@ -55,19 +82,54 @@ async function poll(runId) {
     return;
   }
   runButton.disabled = false;
+  if (data.status === 'delivered') feedbackPanel.style.display = 'block';
+  const prefix = data.status === 'delivered' ? '/download/' + encodeURIComponent(runId) + '/' : '';
+  const links = prefix ? `<div class="links"><a href="${prefix}brief.html" target="_blank">Open HTML brief</a><a href="${prefix}brief.pdf" target="_blank">Open PDF</a><a href="${prefix}delivery-manifest.json" target="_blank">Audit manifest</a></div>` : '';
+  const approval = data.status === 'awaiting_approval'
+    ? `<button class="approve" onclick="approveRun('${runId}')">Approve brief</button>`
+    : '';
+  result.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>' + approval + links;
+}
+async function approveRun(runId) {
+  result.innerHTML = '<p>Recording human approval...</p>';
+  const response = await fetch('/api/approve/' + encodeURIComponent(runId), {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({approved_by: 'Human Owner', notes: 'Approved in the browser demo.'})
+  });
+  const data = await response.json();
+  if (data.status === 'delivered') feedbackPanel.style.display = 'block';
   const prefix = data.status === 'delivered' ? '/download/' + encodeURIComponent(runId) + '/' : '';
   const links = prefix ? `<div class="links"><a href="${prefix}brief.html" target="_blank">Open HTML brief</a><a href="${prefix}brief.pdf" target="_blank">Open PDF</a><a href="${prefix}delivery-manifest.json" target="_blank">Audit manifest</a></div>` : '';
   result.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>' + links;
 }
+evolveButton.addEventListener('click', async () => {
+  if (!activeRunId) return;
+  evolutionResult.style.display = 'block';
+  evolutionResult.textContent = 'Evaluating feedback and creating a candidate...';
+  const response = await fetch('/api/evolution/' + encodeURIComponent(activeRunId), {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({feedback: feedbackInput.value})
+  });
+  const data = await response.json();
+  evolutionResult.textContent = JSON.stringify(data, null, 2);
+});
 runButton.addEventListener('click', async () => {
   runButton.disabled = true;
+  feedbackPanel.style.display = 'none';
+  evolutionResult.style.display = 'none';
   result.innerHTML = '<p>Starting workflow...</p>';
   const response = await fetch('/api/run', {
     method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({company: document.querySelector('#company').value, ticker: document.querySelector('#ticker').value})
+    body: JSON.stringify({
+      company: document.querySelector('#company').value,
+      ticker: document.querySelector('#ticker').value,
+      input_format: document.querySelector('#inputFormat').value,
+      provider: document.querySelector('#provider').value,
+      repair_demo: document.querySelector('#repairDemo').checked
+    })
   });
   const data = await response.json();
-  if (data.run_id) poll(data.run_id);
+  if (data.run_id) { activeRunId = data.run_id; poll(data.run_id); }
   else { runButton.disabled = false; result.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>'; }
 });
 </script>
