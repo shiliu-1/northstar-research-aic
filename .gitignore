@@ -23,6 +23,7 @@ venv/
 *.fls
 *.lof
 *.log
+!output/evolution/*/evaluation.log
 *.lot
 *.nav
 *.out

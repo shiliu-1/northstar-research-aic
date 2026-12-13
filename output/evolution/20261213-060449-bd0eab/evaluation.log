@@ -1,0 +1,14 @@
+
+test_gross_profit_cannot_exceed_revenue (test_checks.CheckTests.test_gross_profit_cannot_exceed_revenue) ... ok
+test_metrics_reconcile (test_checks.CheckTests.test_metrics_reconcile) ... ok
+test_pdf_source_table_is_extracted (test_checks.CheckTests.test_pdf_source_table_is_extracted) ... ok
+test_valid_dataset_passes (test_checks.CheckTests.test_valid_dataset_passes) ... ok
+test_feedback_proposal_evaluation_and_adoption (test_evolution.EvolutionTests.test_feedback_proposal_evaluation_and_adoption) ... ok
+test_critic_repair_loop (test_workflow.WorkflowTests.test_critic_repair_loop) ... ok
+test_end_to_end_delivery (test_workflow.WorkflowTests.test_end_to_end_delivery) ... ok
+test_interrupted_run_resumes (test_workflow.WorkflowTests.test_interrupted_run_resumes) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.522s
+
+OK
