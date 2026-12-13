@@ -101,6 +101,7 @@ data/raw/sample_aurora_meta.json  Units, dates, and source provenance
 src/northstar/                    Agent workflow and deterministic code
 src/run_workflow.py               CLI entry point
 src/demo_server.py                Local demonstration interface
+frontend/index.html               Visible browser control panel
 skills/earnings-brief/            Reusable earnings-brief playbook
 prompts/                          Role-specific agent prompts
 tests/                            Unit and recovery tests

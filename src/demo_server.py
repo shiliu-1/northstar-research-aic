@@ -23,7 +23,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:  # noqa: N802
         if self.path in {"/", "/index.html"}:
-            self._send(HTTPStatus.OK, INDEX_HTML.encode("utf-8"), "text/html; charset=utf-8")
+            self._send(HTTPStatus.OK, FRONTEND_PATH.read_bytes(), "text/html; charset=utf-8")
             return
         if self.path.startswith("/api/status/"):
             run_id = self.path.rsplit("/", 1)[-1]
@@ -110,81 +110,7 @@ class Handler(BaseHTTPRequestHandler):
         print(f"[demo] {self.address_string()} - {fmt % args}")
 
 
-INDEX_HTML = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Northstar Research Demo</title>
-<style>
-  :root { --navy:#102a43; --blue:#2f5d8a; --paper:#f4f8fb; --line:#d9e2ec; --ink:#334e68; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Arial,sans-serif; }
-  main { max-width:980px; margin:36px auto; padding:0 22px; }
-  .hero { background:linear-gradient(135deg,var(--navy),var(--blue)); color:white; padding:36px; border-radius:20px; }
-  h1 { margin:0 0 8px; } h2 { color:var(--navy); }
-  .hero p { margin:0; color:#dbeaf7; }
-  .panel { background:white; border:1px solid var(--line); border-radius:18px; padding:28px; margin-top:20px; box-shadow:0 10px 32px rgba(16,42,67,.08); }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  label { display:block; font-size:13px; color:#627d98; margin-bottom:6px; }
-  input { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:9px; font-size:15px; }
-  button { margin-top:18px; background:var(--blue); color:white; border:0; border-radius:10px; padding:12px 18px; font-weight:bold; cursor:pointer; }
-  button:disabled { opacity:.55; cursor:wait; }
-  pre { white-space:pre-wrap; background:#f8fafc; border:1px solid var(--line); padding:14px; border-radius:10px; }
-  .links a { display:inline-block; margin:8px 14px 0 0; color:var(--blue); font-weight:bold; }
-  .flow { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
-  .flow span { background:#e8f1fb; color:var(--navy); padding:7px 10px; border-radius:20px; font-size:13px; }
-  @media(max-width:700px){.grid{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<main>
-  <div class="hero">
-    <h1>Northstar Research</h1>
-    <p>Evidence-grounded earnings research with deterministic checks and independent review.</p>
-    <div class="flow"><span>Evidence</span><span>Analysis</span><span>Report</span><span>Critic</span><span>Delivery</span></div>
-  </div>
-  <div class="panel">
-    <h2>Run an Evidence Brief</h2>
-    <div class="grid">
-      <div><label for="company">Company</label><input id="company" value="Aurora Semiconductor"></div>
-      <div><label for="ticker">Ticker</label><input id="ticker" value="AURA"></div>
-    </div>
-    <button id="run">Run workflow</button>
-    <div id="result" style="margin-top:18px"><p>No run started.</p></div>
-  </div>
-</main>
-<script>
-const runButton = document.querySelector('#run');
-const result = document.querySelector('#result');
-let timer;
-async function poll(runId) {
-  const response = await fetch('/api/status/' + encodeURIComponent(runId));
-  const data = await response.json();
-  if (data.status === 'running') {
-    result.innerHTML = '<p>Workflow running. Agent stages are executing...</p><pre>' + JSON.stringify(data, null, 2) + '</pre>';
-    timer = setTimeout(() => poll(runId), 900);
-    return;
-  }
-  runButton.disabled = false;
-  const prefix = data.status === 'delivered' ? '/download/' + encodeURIComponent(runId) + '/' : '';
-  const links = prefix ? `<div class="links"><a href="${prefix}brief.html" target="_blank">Open HTML brief</a><a href="${prefix}brief.pdf" target="_blank">Open PDF</a><a href="${prefix}delivery-manifest.json" target="_blank">Audit manifest</a></div>` : '';
-  result.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>' + links;
-}
-runButton.addEventListener('click', async () => {
-  runButton.disabled = true;
-  result.innerHTML = '<p>Starting workflow...</p>';
-  const response = await fetch('/api/run', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({company: document.querySelector('#company').value, ticker: document.querySelector('#ticker').value})
-  });
-  const data = await response.json();
-  if (data.run_id) poll(data.run_id);
-  else { runButton.disabled = false; result.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>'; }
-});
-</script>
-</body>
-</html>"""
+FRONTEND_PATH = ROOT / "frontend" / "index.html"
 
 
 def main() -> None:
