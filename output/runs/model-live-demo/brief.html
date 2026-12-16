@@ -18,6 +18,10 @@
   header .eyebrow { color:#cfe4f7; text-transform:uppercase; letter-spacing:.12em; font-size:13px; }
   h1 { font-size:42px; margin:8px 0 10px; line-height:1.1; }
   header p { margin:0; color:#e6f0fa; }
+  .release { display:inline-block; margin-top:18px; padding:8px 12px; border-radius:999px;
+              font-size:13px; font-weight:700; }
+  .released { background:#d8f3e4; color:#1c4532; }
+  .locked { background:#fff0c2; color:#7b341e; }
   section { padding:34px 56px; border-bottom:1px solid var(--line); }
   h2 { color:var(--navy); font-size:24px; margin:0 0 18px; }
   .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
@@ -26,6 +30,7 @@
   .card strong { display:block; color:var(--navy); font-size:26px; margin-top:8px; }
   img.chart { width:100%; border:1px solid var(--line); border-radius:14px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
+  .table-wrap { overflow-x:auto; }
   th,td { text-align:left; padding:11px 10px; border-bottom:1px solid var(--line); }
   th { color:var(--navy); background:var(--paper); }
   code { background:#edf2f7; padding:2px 6px; border-radius:5px; }
@@ -42,7 +47,16 @@
   <div class="eyebrow">Northstar Research | Evidence Brief</div>
   <h1>Aurora Semiconductor <span style="font-weight:400">(AURA)</span></h1>
   <p>Financial trajectory as of 2025-12-31. Dataset: synthetic demonstration.</p>
+  <div class="release released">Released with Human Owner approval by ws</div>
 </header>
+<section>
+  <h2>Task contract and evidence scope</h2>
+  <p><strong>Task:</strong> 仅使用我提供的财务数据，评估收入增长、盈利能力、现金流、杠杆和稀释 EPS 轨迹；不抓取市场数据，不添加同业比较，不给出投资建议。</p>
+  <div class="callout">
+    This workflow uses only the supplied evidence. It does not fetch market prices,
+    add peer benchmarks, forecast future performance, or produce a trading recommendation.
+  </div>
+</section>
 <section>
   <h2>Key observations</h2>
   <div class="cards">
@@ -58,16 +72,18 @@
 </section>
 <section>
   <h2>Research interpretation</h2>
-  <p>This is a synthetic demonstration dataset for Aurora Semiconductor (AURA), not a real issuer. For FY2025, revenue was 1,510.0 (USD millions) and free cash flow was 235.0, both checked values; revenue grew 14.4% versus FY2024 (SYN-AURA-FY2025; SYN-AURA-FY2024).</p><p>Calculated margins for FY2025 were 60.9% gross, 20.2% operating, and 14.6% net, with a free cash flow margin of 15.6% (SYN-AURA-FY2025). Diluted EPS was 2.14, up 0.39 versus FY2024, and net debt was -370.0, indicating net cash (SYN-AURA-FY2025; SYN-AURA-FY2024).</p><p>On a multi-year view, revenue CAGR from FY2022 to FY2025 was 14.7%, while gross margin improved by 0.9 percentage points and operating margin improved by 3.2 percentage points versus FY2022 (SYN-AURA-FY2022; SYN-AURA-FY2025). The trajectory checks are constructive because revenue growth was positive, operating margin expanded, free cash flow was positive, and net debt was reduced (SYN-AURA-FY2022; SYN-AURA-FY2024; SYN-AURA-FY2025).</p><p>Limitations: the bundled data is synthetic and must not be treated as a real issuer; the prototype excludes market prices, peer benchmarks, and forecasts. This output is an earnings brief from checked metrics only and is not a valuation or investment recommendation.</p>
+  <p>The bounded task is to assess revenue growth, profitability, cash flow, leverage, and diluted EPS using only the supplied financial data for Aurora Semiconductor (AURA) from FY2022 through FY2025, in USD millions except diluted shares, as of 2025-12-31 (SYN-AURA-FY2022; SYN-AURA-FY2023; SYN-AURA-FY2024; SYN-AURA-FY2025). The demonstration dataset is synthetic and must not be treated as a real issuer; no market data, peer comparisons, forecasts, or recommendations are included.</p><p>Revenue scaled from $1,000.0 million in FY2022 to $1,510.0 million in FY2025, a 14.73% CAGR (SYN-AURA-FY2022; SYN-AURA-FY2025). FY2025 revenue rose 14.39% year over year (SYN-AURA-FY2024; SYN-AURA-FY2025), and the provided trajectory check shows positive revenue growth in each reported period (SYN-AURA-FY2022; SYN-AURA-FY2023; SYN-AURA-FY2024; SYN-AURA-FY2025).</p><p>In FY2025, gross margin was 60.93%, operating margin was 20.20%, and net margin was 14.57% (SYN-AURA-FY2025). These compare with 60.00%, 17.00%, and 12.00% in FY2022, respectively (SYN-AURA-FY2022), with provided changes showing gross margin expansion of 0.93 percentage points and operating margin expansion of 3.20 percentage points versus FY2022 (SYN-AURA-FY2022; SYN-AURA-FY2025).</p><p>FY2025 operating cash flow was $360.0 million and capex was $125.0 million, producing free cash flow of $235.0 million and a 15.56% FCF margin (SYN-AURA-FY2025). Operating cash conversion was 1.64x and FCF conversion was 1.07x (SYN-AURA-FY2025). The balance sheet showed total debt of $140.0 million and cash of $510.0 million, or net debt of -$370.0 million, a net cash position, with net debt to FCF of -1.57x (SYN-AURA-FY2025); net debt decreased by $320.0 million versus FY2022 (SYN-AURA-FY2022; SYN-AURA-FY2025).</p><p>The stated research posture is a constructive operating trajectory, supported by the provided checks for positive revenue growth, operating-margin expansion, positive free cash flow, and net-debt reduction (SYN-AURA-FY2022; SYN-AURA-FY2023; SYN-AURA-FY2024; SYN-AURA-FY2025). Diluted EPS increased from $1.20 in FY2022 to $2.14 in FY2025, with FY2025 diluted EPS growth of 22.40% versus FY2024 (SYN-AURA-FY2022; SYN-AURA-FY2024; SYN-AURA-FY2025); net income rose from $120.0 million to $220.0 million while diluted shares increased from 100.0 million to 103.0 million over the same period (SYN-AURA-FY2022; SYN-AURA-FY2025). An analyst should monitor the durability of revenue growth, margin sustainability, cash conversion and capex, and changes in share count.</p><p>Limitations are the synthetic nature of the demonstration dataset and the absence of market prices, peer benchmarks, and forecasts. This output is an evidence-based brief only and is not a valuation or an investment recommendation.</p>
 </section>
 <section>
   <div class="split">
     <div>
-      <h2>Evidence table</h2>
-      <table>
-        <thead><tr><th>Period</th><th>Revenue</th><th>Gross margin</th><th>Operating margin</th><th>FCF</th><th>Source</th></tr></thead>
-        <tbody><tr><td>FY2022</td><td>1,000.0</td><td>60.0%</td><td>17.0%</td><td>130.0</td><td><code>SYN-AURA-FY2022</code></td></tr><tr><td>FY2023</td><td>1,150.0</td><td>60.0%</td><td>17.8%</td><td>150.0</td><td><code>SYN-AURA-FY2023</code></td></tr><tr><td>FY2024</td><td>1,320.0</td><td>60.6%</td><td>18.9%</td><td>190.0</td><td><code>SYN-AURA-FY2024</code></td></tr><tr><td>FY2025</td><td>1,510.0</td><td>60.9%</td><td>20.2%</td><td>235.0</td><td><code>SYN-AURA-FY2025</code></td></tr></tbody>
-      </table>
+      <h2>Annual financial detail</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Period</th><th>Revenue</th><th>Growth</th><th>Gross margin</th><th>Operating margin</th><th>Net margin</th><th>FCF</th><th>Net debt</th><th>Diluted EPS</th><th>Source</th></tr></thead>
+          <tbody><tr><td>FY2022</td><td>1,000.0</td><td>n/a</td><td>60.0%</td><td>17.0%</td><td>12.0%</td><td>130.0</td><td>-50.0</td><td>1.2</td><td><code>SYN-AURA-FY2022</code></td></tr><tr><td>FY2023</td><td>1,150.0</td><td>15.0%</td><td>60.0%</td><td>17.8%</td><td>12.6%</td><td>150.0</td><td>-120.0</td><td>1.4</td><td><code>SYN-AURA-FY2023</code></td></tr><tr><td>FY2024</td><td>1,320.0</td><td>14.8%</td><td>60.6%</td><td>18.9%</td><td>13.5%</td><td>190.0</td><td>-240.0</td><td>1.7</td><td><code>SYN-AURA-FY2024</code></td></tr><tr><td>FY2025</td><td>1,510.0</td><td>14.4%</td><td>60.9%</td><td>20.2%</td><td>14.6%</td><td>235.0</td><td>-370.0</td><td>2.1</td><td><code>SYN-AURA-FY2025</code></td></tr></tbody>
+        </table>
+      </div>
     </div>
     <div>
       <h2>Calculated changes</h2>
@@ -76,6 +92,8 @@
         <li>Operating margin vs first period: 3.2%</li>
         <li>Net debt vs first period: -320.0</li>
         <li>Diluted EPS vs prior period: 0.4</li>
+        <li>FCF / net income: 106.8%</li>
+        <li>Operating cash flow / net income: 163.6%</li>
       </ul>
       <div class="callout">
         <strong>Research posture:</strong> Constructive operating trajectory.<br>
@@ -90,7 +108,7 @@
   Model-role call status is recorded below; Python checks and the independent critic remain authoritative.</p>
   <table>
     <thead><tr><th>Role</th><th>Provider</th><th>Model</th><th>Status</th><th>Prompt hash</th></tr></thead>
-    <tbody><tr><td>Report Agent</td><td>deepseek-local</td><td>deepseek-flash</td><td>ok</td><td>dcfbed66277e6804</td></tr><tr><td>Critic Agent</td><td>deepseek-local</td><td>deepseek-flash</td><td>ok</td><td>fe9dcf0f848f37fa</td></tr></tbody>
+    <tbody><tr><td>Report Agent</td><td>deepseek-local</td><td>deepseek-flash</td><td>ok</td><td>e2224ccd1558b7c4</td></tr><tr><td>Critic Agent</td><td>deepseek-local</td><td>deepseek-flash</td><td>ok</td><td>63b144ed88f410aa</td></tr></tbody>
   </table>
 </section>
 <section>
@@ -101,7 +119,7 @@
 </section>
 <footer>
   Produced by Northstar Research. All calculations are reproducible from the checked input.
-  Human approval is required before external use.
+  Released with Human Owner approval by ws.
 </footer>
 </main>
 </body>

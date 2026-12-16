@@ -47,8 +47,8 @@ The candidate affected `frontend/index.html`, `src/demo_server.py`,
 completed successfully, and the proposal was explicitly adopted by `ws`.
 Evidence is retained in:
 
-- `output/evolution/20261216-142723-2c5b45/proposal.json`
-- `output/evolution/20261216-142723-2c5b45/evaluation.log`
+- `output/evolution/20261216-143147-0b5356/proposal.json`
+- `output/evolution/20261216-143147-0b5356/evaluation.log`
 - `docs/notes/evolution-adoptions.json`
 
 The rollback path is to revert the candidate commit and retain the prior active

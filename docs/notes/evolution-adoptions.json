@@ -1,19 +1,19 @@
 [
   {
-    "proposal_id": "20261213-060449-bd0eab",
+    "proposal_id": "20261216-143147-0b5356",
     "run_id": "demo-baseline",
-    "candidate_change": "Expose provider/model/runtime status in the delivery manifest and keep a deterministic fallback warning whenever a live model call cannot run.",
+    "candidate_change": "Replace raw data readouts with a task-centered interface showing readable Agent progress, checked metrics, critic status, approval, and a numeric-equivalence regression test.",
     "evaluation": {
       "command": "C:\\Users\\86199\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe -m unittest discover -s tests -v",
       "status": "supported",
       "returncode": 0,
-      "log": "output\\evolution\\20261213-060449-bd0eab\\evaluation.log",
-      "evaluated_at": "2026-12-13T06:04:54Z"
+      "log": "output\\evolution\\20261216-143147-0b5356\\evaluation.log",
+      "evaluated_at": "2026-12-16T14:31:51Z"
     },
     "adoption": {
       "status": "adopted",
       "approved_by": "ws",
-      "approved_at": "2026-12-13T06:04:54Z",
+      "approved_at": "2026-12-16T14:31:52Z",
       "rollback": "Revert the candidate commit and keep the prior active version."
     }
   }

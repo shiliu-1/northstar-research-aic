@@ -18,6 +18,10 @@
   header .eyebrow { color:#cfe4f7; text-transform:uppercase; letter-spacing:.12em; font-size:13px; }
   h1 { font-size:42px; margin:8px 0 10px; line-height:1.1; }
   header p { margin:0; color:#e6f0fa; }
+  .release { display:inline-block; margin-top:18px; padding:8px 12px; border-radius:999px;
+              font-size:13px; font-weight:700; }
+  .released { background:#d8f3e4; color:#1c4532; }
+  .locked { background:#fff0c2; color:#7b341e; }
   section { padding:34px 56px; border-bottom:1px solid var(--line); }
   h2 { color:var(--navy); font-size:24px; margin:0 0 18px; }
   .cards { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
@@ -26,6 +30,7 @@
   .card strong { display:block; color:var(--navy); font-size:26px; margin-top:8px; }
   img.chart { width:100%; border:1px solid var(--line); border-radius:14px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
+  .table-wrap { overflow-x:auto; }
   th,td { text-align:left; padding:11px 10px; border-bottom:1px solid var(--line); }
   th { color:var(--navy); background:var(--paper); }
   code { background:#edf2f7; padding:2px 6px; border-radius:5px; }
@@ -42,7 +47,16 @@
   <div class="eyebrow">Northstar Research | Evidence Brief</div>
   <h1>Aurora Semiconductor <span style="font-weight:400">(AURA)</span></h1>
   <p>Financial trajectory as of 2025-12-31. Dataset: synthetic demonstration.</p>
+  <div class="release released">Released with Human Owner approval by ws</div>
 </header>
+<section>
+  <h2>Task contract and evidence scope</h2>
+  <p><strong>Task:</strong> Assess the revenue-growth, profitability, cash-flow, leverage, and diluted-EPS trajectory using only the supplied financial evidence. Do not fetch market data.</p>
+  <div class="callout">
+    This workflow uses only the supplied evidence. It does not fetch market prices,
+    add peer benchmarks, forecast future performance, or produce a trading recommendation.
+  </div>
+</section>
 <section>
   <h2>Key observations</h2>
   <div class="cards">
@@ -58,16 +72,18 @@
 </section>
 <section>
   <h2>Research interpretation</h2>
-  <p>On the synthetic demonstration dataset, Aurora Semiconductor (AURA) generated 1,510.0 of revenue in FY2025, growing 14.4% from the prior period [SYN-AURA-FY2025].</p><p>Gross margin was 60.9%, operating margin was 20.2%, and net margin was 14.6%. Operating margin changed by 3.2 percentage points versus the first period in the dataset.</p><p>Free cash flow was 235.0 and free-cash-flow margin was 15.6%. Net debt ended at -370.0, a change of -320.0 versus the first period.</p><p>The deterministic research posture is &#x27;Constructive operating trajectory&#x27;. This summarizes the observed financial trajectory; it is not a valuation, price target, recommendation, or investment-advice conclusion.</p>
+  <p>Task and scope: this brief assesses the supplied financial trajectory for Aurora Semiconductor (AURA) without fetching market prices or peer data. The dataset is a synthetic demonstration and covers FY2022 through FY2025 [SYN-AURA-FY2025].</p><p>Revenue and scale: FY2025 revenue was 1,510.0 in USD millions, up 14.4% from the prior period. The compound annual growth rate from the first period was 14.7% [SYN-AURA-FY2025].</p><p>Gross margin was 60.9%, operating margin was 20.2%, and net margin was 14.6%. Operating margin changed by 3.2 percentage points versus the first period; diluted EPS was 2.1 and changed 22.4% year over year.</p><p>Free cash flow was 235.0 and free-cash-flow margin was 15.6%. Net debt ended at -370.0, equivalent to a net cash position, and changed by -320.0 versus the first period.</p><p>Analyst follow-up: monitor revenue growth, margin durability, cash conversion, and balance-sheet flexibility. The supplied evidence contains no market valuation or peer benchmark, so those areas remain outside scope.</p><p>The deterministic research posture is &#x27;Constructive operating trajectory&#x27;. This summarizes only the observed supplied trajectory. It is not a valuation, price target, recommendation, or investment-advice conclusion, and human approval is required before external use.</p>
 </section>
 <section>
   <div class="split">
     <div>
-      <h2>Evidence table</h2>
-      <table>
-        <thead><tr><th>Period</th><th>Revenue</th><th>Gross margin</th><th>Operating margin</th><th>FCF</th><th>Source</th></tr></thead>
-        <tbody><tr><td>FY2022</td><td>1,000.0</td><td>60.0%</td><td>17.0%</td><td>130.0</td><td><code>SYN-AURA-FY2022</code></td></tr><tr><td>FY2023</td><td>1,150.0</td><td>60.0%</td><td>17.8%</td><td>150.0</td><td><code>SYN-AURA-FY2023</code></td></tr><tr><td>FY2024</td><td>1,320.0</td><td>60.6%</td><td>18.9%</td><td>190.0</td><td><code>SYN-AURA-FY2024</code></td></tr><tr><td>FY2025</td><td>1,510.0</td><td>60.9%</td><td>20.2%</td><td>235.0</td><td><code>SYN-AURA-FY2025</code></td></tr></tbody>
-      </table>
+      <h2>Annual financial detail</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Period</th><th>Revenue</th><th>Growth</th><th>Gross margin</th><th>Operating margin</th><th>Net margin</th><th>FCF</th><th>Net debt</th><th>Diluted EPS</th><th>Source</th></tr></thead>
+          <tbody><tr><td>FY2022</td><td>1,000.0</td><td>n/a</td><td>60.0%</td><td>17.0%</td><td>12.0%</td><td>130.0</td><td>-50.0</td><td>1.2</td><td><code>SYN-AURA-FY2022</code></td></tr><tr><td>FY2023</td><td>1,150.0</td><td>15.0%</td><td>60.0%</td><td>17.8%</td><td>12.6%</td><td>150.0</td><td>-120.0</td><td>1.4</td><td><code>SYN-AURA-FY2023</code></td></tr><tr><td>FY2024</td><td>1,320.0</td><td>14.8%</td><td>60.6%</td><td>18.9%</td><td>13.5%</td><td>190.0</td><td>-240.0</td><td>1.7</td><td><code>SYN-AURA-FY2024</code></td></tr><tr><td>FY2025</td><td>1,510.0</td><td>14.4%</td><td>60.9%</td><td>20.2%</td><td>14.6%</td><td>235.0</td><td>-370.0</td><td>2.1</td><td><code>SYN-AURA-FY2025</code></td></tr></tbody>
+        </table>
+      </div>
     </div>
     <div>
       <h2>Calculated changes</h2>
@@ -76,6 +92,8 @@
         <li>Operating margin vs first period: 3.2%</li>
         <li>Net debt vs first period: -320.0</li>
         <li>Diluted EPS vs prior period: 0.4</li>
+        <li>FCF / net income: 106.8%</li>
+        <li>Operating cash flow / net income: 163.6%</li>
       </ul>
       <div class="callout">
         <strong>Research posture:</strong> Constructive operating trajectory.<br>
@@ -90,7 +108,7 @@
   Model-role call status is recorded below; Python checks and the independent critic remain authoritative.</p>
   <table>
     <thead><tr><th>Role</th><th>Provider</th><th>Model</th><th>Status</th><th>Prompt hash</th></tr></thead>
-    <tbody><tr><td>Report Agent</td><td>deterministic</td><td>deterministic-template</td><td>ok</td><td>4fe16d99cf11aae6</td></tr><tr><td>Critic Agent</td><td>deterministic</td><td>deterministic-template</td><td>ok</td><td>9b7dde758eb8df88</td></tr></tbody>
+    <tbody><tr><td>Report Agent</td><td>deterministic</td><td>deterministic-template</td><td>ok</td><td>f8fda08cec18dfcf</td></tr><tr><td>Critic Agent</td><td>deterministic</td><td>deterministic-template</td><td>ok</td><td>ea1468a28be955e9</td></tr></tbody>
   </table>
 </section>
 <section>
@@ -101,7 +119,7 @@
 </section>
 <footer>
   Produced by Northstar Research. All calculations are reproducible from the checked input.
-  Human approval is required before external use.
+  Released with Human Owner approval by ws.
 </footer>
 </main>
 </body>

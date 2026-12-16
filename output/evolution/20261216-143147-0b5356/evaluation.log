@@ -1,4 +1,5 @@
 
+test_critic_compares_numbers_not_number_formatting (test_agents.AgentTests.test_critic_compares_numbers_not_number_formatting) ... ok
 test_gross_profit_cannot_exceed_revenue (test_checks.CheckTests.test_gross_profit_cannot_exceed_revenue) ... ok
 test_metrics_reconcile (test_checks.CheckTests.test_metrics_reconcile) ... ok
 test_pdf_source_table_is_extracted (test_checks.CheckTests.test_pdf_source_table_is_extracted) ... ok
@@ -9,6 +10,6 @@ test_end_to_end_delivery (test_workflow.WorkflowTests.test_end_to_end_delivery) 
 test_interrupted_run_resumes (test_workflow.WorkflowTests.test_interrupted_run_resumes) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 2.522s
+Ran 9 tests in 2.640s
 
 OK

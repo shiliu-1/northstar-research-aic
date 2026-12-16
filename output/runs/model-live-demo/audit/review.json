@@ -5,28 +5,28 @@
   "provider_warning": null,
   "model_audit": {
     "role": "Critic Agent",
-    "timestamp": "2026-12-13T06:04:44+00:00",
+    "timestamp": "2026-12-16T14:31:41+00:00",
     "provider": "deepseek-local",
     "model": "deepseek-flash",
     "status": "ok",
     "warning": null,
     "request_id": null,
-    "prompt_sha256": "fe9dcf0f848f37fadd31d6a7981a428e528d4fba29a2b6874621aa68524714f6",
+    "prompt_sha256": "63b144ed88f410aa2d8e0ee1ae2f538a0dc31c995b17c198ddcdbdf0ecf2627c",
     "response_sha256": "8d54efea2aee14c0562801a07d16918272111f3de24c90325234b1c100d0c225",
     "metadata": {
       "finish_reason": "stop",
       "usage": {
-        "prompt_tokens": 2273,
-        "completion_tokens": 1341,
-        "total_tokens": 3614,
+        "prompt_tokens": 2885,
+        "completion_tokens": 3590,
+        "total_tokens": 6475,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 1334
+          "reasoning_tokens": 3583
         },
         "prompt_cache_hit_tokens": 0,
-        "prompt_cache_miss_tokens": 2273
+        "prompt_cache_miss_tokens": 2885
       }
     }
   },

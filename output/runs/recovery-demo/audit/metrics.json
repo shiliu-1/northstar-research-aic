@@ -18,6 +18,12 @@
       1320.0,
       1510.0
     ],
+    "revenue_growth": [
+      null,
+      0.1499999999999999,
+      0.14782608695652177,
+      0.14393939393939403
+    ],
     "gross_margin": [
       0.6,
       0.6,
@@ -68,7 +74,11 @@
     "free_cash_flow_margin": 0.15562913907284767,
     "net_debt": -370.0,
     "net_debt_to_fcf": -1.574468085106383,
-    "diluted_eps": 2.1359223300970873
+    "free_cash_flow_conversion": 1.0681818181818181,
+    "operating_cash_conversion": 1.6363636363636365,
+    "diluted_eps": 2.1359223300970873,
+    "diluted_eps_growth": 0.22395549252754443,
+    "net_cash_position": true
   },
   "change": {
     "gross_margin_vs_first": 0.009271523178807972,

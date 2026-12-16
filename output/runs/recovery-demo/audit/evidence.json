@@ -307,5 +307,6 @@
   "limitations": [
     "The bundled dataset is synthetic and must not be treated as a real issuer.",
     "The prototype does not include market prices, peer benchmarks, or forecasts."
-  ]
+  ],
+  "task_definition": "Assess the revenue-growth, profitability, cash-flow, leverage, and diluted-EPS trajectory using only the supplied financial evidence. Do not fetch market data."
 }

@@ -307,5 +307,6 @@
   "limitations": [
     "The bundled dataset is synthetic and must not be treated as a real issuer.",
     "The prototype does not include market prices, peer benchmarks, or forecasts."
-  ]
+  ],
+  "task_definition": "仅使用我提供的财务数据，评估收入增长、盈利能力、现金流、杠杆和稀释 EPS 轨迹；不抓取市场数据，不添加同业比较，不给出投资建议。"
 }

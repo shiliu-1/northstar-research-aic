@@ -5,13 +5,13 @@
   "provider_warning": null,
   "model_audit": {
     "role": "Critic Agent",
-    "timestamp": "2026-12-13T06:04:12+00:00",
+    "timestamp": "2026-12-16T14:31:03+00:00",
     "provider": "deterministic",
     "model": "deterministic-template",
     "status": "ok",
     "warning": null,
     "request_id": null,
-    "prompt_sha256": "9b7dde758eb8df8844d794fe1bc7bb5336237f3efc6c12bb3745c47ddf53c056",
+    "prompt_sha256": "ea1468a28be955e961cf5333043e12aa7d48b5e0dd6795f685e96967062a8a39",
     "response_sha256": "cc6f83b07a6240070840d4f1e7c10f562191431f16e412f0591ddf50cd9756e0",
     "metadata": {}
   },

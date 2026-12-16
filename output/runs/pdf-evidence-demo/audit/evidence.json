@@ -74,7 +74,7 @@
         "page": 1,
         "table": 1,
         "rows": 4,
-        "source": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\data\\raw\\sample_aurora_source.pdf"
+        "source": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\data\\raw\\sample_aurora_source.pdf"
       }
     ]
   },
@@ -315,5 +315,6 @@
   "limitations": [
     "The bundled dataset is synthetic and must not be treated as a real issuer.",
     "The prototype does not include market prices, peer benchmarks, or forecasts."
-  ]
+  ],
+  "task_definition": "Assess the revenue-growth, profitability, cash-flow, leverage, and diluted-EPS trajectory using only the supplied financial evidence. Do not fetch market data."
 }

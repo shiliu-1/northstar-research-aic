@@ -1,34 +1,38 @@
 {
   "run_id": "model-live-demo",
-  "created_at": "2026-12-13T06:04:44.584653+00:00",
+  "created_at": "2026-12-16T14:31:42.603042+00:00",
   "artifacts": {
     "html": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\model-live-demo\\brief.html",
-      "sha256": "b4c62d22cffd446f631fd2dd53f29dc85e108d6cf2acf1b8eb57562e5a8a17ad"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\model-live-demo\\brief.html",
+      "sha256": "23eca6166aa4eba2a2835000bc35c9bd4519bb3153dcbc5734a3ed9f8f8fd6c2"
     },
     "pdf": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\model-live-demo\\brief.pdf",
-      "sha256": "6d059f46440c548523201d7f6443b1f3f46fb9d148831160aec8e774e763e520"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\model-live-demo\\brief.pdf",
+      "sha256": "0776c99f2f2fb5a036366889bc2777ad20ec5efec2b141eac4eee4682a1b5720"
     },
     "chart": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\model-live-demo\\metrics-chart.png",
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\model-live-demo\\metrics-chart.png",
       "sha256": "18ba1d55f4ef3875b51c1d458243351a782e38ccc19d637b75fdb0a53e3ccb68"
     },
     "evidence": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\evidence.json",
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\evidence.json",
       "sha256": "d9a73fe155f050fde39764ce23b8a4f6806fe66437ee4d127e562984377405e9"
     },
     "metrics": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\metrics.json",
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\metrics.json",
       "sha256": "2cc2077432a896b81f69622a3dd177002f09a9879472d9328379d927d43ee406"
     },
     "draft": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\draft.json",
-      "sha256": "44fb7eef2fb850c30684b5c5331fe380fdbaecd6f701d6232daf9b73da5d5754"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\draft.json",
+      "sha256": "67245adbcf01a09afd18e39be5cd7e7629bb057320ac792d2ca0ba3f58a3d462"
     },
     "review": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\review.json",
-      "sha256": "cd410ee24fececea7ce656d784fc372cb800756d0d436df4c80ea9a8251a153e"
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\review.json",
+      "sha256": "78edab7d932cb434db2872b14c818a015f231ac1b4f60e63bb9bfccd41227b5b"
+    },
+    "approval": {
+      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\model-live-demo\\audit\\approval.json",
+      "sha256": "47a55b42d2b467d87069db39488c888cb3f2253c3521d7391d3b624437363570"
     }
   },
   "checks": [
@@ -51,6 +55,10 @@
     {
       "name": "human_approval_required",
       "ok": true
+    },
+    {
+      "name": "human_approval_recorded",
+      "ok": true
     }
   ],
   "human_approval_required": true,
@@ -58,7 +66,7 @@
   "approval": {
     "run_id": "model-live-demo",
     "approved_by": "ws",
-    "approved_at": "2026-12-13T06:04:45Z",
+    "approved_at": "2026-12-16T14:31:42Z",
     "notes": "Approved after two successful live DeepSeek Agent calls and independent deterministic checks.",
     "decision": "approved_for_delivery",
     "scope": "Research prototype output only; not investment advice."
@@ -66,58 +74,58 @@
   "model_runtime": [
     {
       "role": "Report Agent",
-      "timestamp": "2026-12-13T06:04:38+00:00",
+      "timestamp": "2026-12-16T14:31:26+00:00",
       "provider": "deepseek-local",
       "model": "deepseek-flash",
       "status": "ok",
       "warning": null,
       "request_id": null,
-      "prompt_sha256": "dcfbed66277e6804f9f1e4e4f971588edb0c2f842c015162981545c4f4f42037",
-      "response_sha256": "c53d4acd3b9ae760905907ccb566cb0cfe88cc0e58993a30c28c0db0faa18c8c",
+      "prompt_sha256": "e2224ccd1558b7c4eb1efded5e8681e8879e8d2cc46b270a34097d5b8b0dc344",
+      "response_sha256": "edb4a526699f799a33b6a3917a9676eea1a75d78977300ca0fffaf56cd6837d4",
       "metadata": {
         "finish_reason": "stop",
         "usage": {
-          "prompt_tokens": 1955,
-          "completion_tokens": 1870,
-          "total_tokens": 3825,
+          "prompt_tokens": 2053,
+          "completion_tokens": 4655,
+          "total_tokens": 6708,
           "prompt_tokens_details": {
-            "cached_tokens": 1792
+            "cached_tokens": 1919
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 1514
+            "reasoning_tokens": 3832
           },
-          "prompt_cache_hit_tokens": 1792,
-          "prompt_cache_miss_tokens": 163
+          "prompt_cache_hit_tokens": 1919,
+          "prompt_cache_miss_tokens": 134
         }
       }
     },
     {
       "role": "Critic Agent",
-      "timestamp": "2026-12-13T06:04:44+00:00",
+      "timestamp": "2026-12-16T14:31:41+00:00",
       "provider": "deepseek-local",
       "model": "deepseek-flash",
       "status": "ok",
       "warning": null,
       "request_id": null,
-      "prompt_sha256": "fe9dcf0f848f37fadd31d6a7981a428e528d4fba29a2b6874621aa68524714f6",
+      "prompt_sha256": "63b144ed88f410aa2d8e0ee1ae2f538a0dc31c995b17c198ddcdbdf0ecf2627c",
       "response_sha256": "8d54efea2aee14c0562801a07d16918272111f3de24c90325234b1c100d0c225",
       "metadata": {
         "finish_reason": "stop",
         "usage": {
-          "prompt_tokens": 2273,
-          "completion_tokens": 1341,
-          "total_tokens": 3614,
+          "prompt_tokens": 2885,
+          "completion_tokens": 3590,
+          "total_tokens": 6475,
           "prompt_tokens_details": {
             "cached_tokens": 0
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 1334
+            "reasoning_tokens": 3583
           },
           "prompt_cache_hit_tokens": 0,
-          "prompt_cache_miss_tokens": 2273
+          "prompt_cache_miss_tokens": 2885
         }
       }
     }
   ],
-  "state_file": "C:\\Users\\86199\\Documents\\Codex\\2026-12-10\\final\\northstar-research\\.state\\runs\\model-live-demo\\state.json"
+  "state_file": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\.state\\runs\\model-live-demo\\state.json"
 }

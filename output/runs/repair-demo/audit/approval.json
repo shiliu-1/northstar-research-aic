@@ -1,7 +1,7 @@
 {
   "run_id": "repair-demo",
   "approved_by": "ws",
-  "approved_at": "2026-12-13T06:04:08Z",
+  "approved_at": "2026-12-16T14:30:59Z",
   "notes": "Approved after critic-triggered repair and rerun.",
   "decision": "approved_for_delivery",
   "scope": "Research prototype output only; not investment advice."
