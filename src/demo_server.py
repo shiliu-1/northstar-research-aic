@@ -18,6 +18,208 @@ from northstar.workflow import Workflow, approve_run, create_run_id
 
 RUNS: dict[str, dict] = {}
 
+STAGE_SPEC = [
+    ("validate_request", "任务契约", "锁定研究目标、公司、证据范围和禁止事项"),
+    ("collect_evidence", "Evidence Agent", "提取 CSV/PDF 表格并保存来源 ID"),
+    ("compute_metrics", "Analysis Agent", "Python 计算增长、利润率、现金流、杠杆和 EPS"),
+    ("draft_report", "Report Agent", "按独立上下文生成六段研报"),
+    ("critic_review", "Critic Agent", "独立检查数字、引用、限制和建议边界"),
+    ("render_delivery", "Renderer Agent", "生成图表、HTML 和 PDF"),
+    ("verify_delivery", "Harness 自动验收", "检查工件、哈希、PDF 头和 Critic 结论"),
+    ("human_approval", "Human Owner", "人工批准后才允许最终发布"),
+    ("finalize_delivery", "最终交付", "写入审批记录并锁定批准版本"),
+]
+
+STATUS_LABELS = {
+    "running": "工作流运行中",
+    "awaiting_approval": "技术检查完成，等待人工审批",
+    "delivered": "已获人工批准并交付",
+    "interrupted": "运行已中断，可从检查点恢复",
+    "blocked": "交付已被质量门阻断",
+    "unknown": "未找到运行记录",
+}
+
+
+def _read_json(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _money(value: float | None, suffix: str = "") -> str:
+    if value is None:
+        return "n/a"
+    return f"{value:,.1f}{suffix}"
+
+
+def _pct(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:.1%}"
+
+
+def build_status_payload(run_id: str) -> dict:
+    memory = RUNS.get(run_id, {})
+    state_path = ROOT / ".state" / "runs" / run_id / "state.json"
+    state = _read_json(state_path)
+    if not state:
+        return {
+            "run_id": run_id,
+            "status": memory.get("status", "unknown"),
+            "status_label": STATUS_LABELS.get(
+                memory.get("status", "unknown"), STATUS_LABELS["unknown"]
+            ),
+            "message": memory.get("message", "正在初始化本次运行。"),
+            "stages": [
+                {
+                    "id": stage_id,
+                    "label": label,
+                    "detail": detail,
+                    "state": "active" if memory.get("status") == "running" and index == 0 else "pending",
+                }
+                for index, (stage_id, label, detail) in enumerate(STAGE_SPEC)
+            ],
+        }
+
+    status = state.get("status", "unknown")
+    current_step = state.get("current_step", "")
+    completed = state.get("completed", {})
+    run_root = ROOT / "output" / "runs" / run_id
+    evidence = _read_json(run_root / "audit" / "evidence.json")
+    metrics = _read_json(run_root / "audit" / "metrics.json")
+    draft = _read_json(run_root / "audit" / "draft.json")
+    review = _read_json(run_root / "audit" / "review.json")
+    manifest = _read_json(run_root / "delivery-manifest.json")
+    approval = _read_json(run_root / "audit" / "approval.json")
+
+    stages = []
+    for stage_id, label, detail in STAGE_SPEC:
+        if stage_id in completed or status == "delivered":
+            stage_state = "complete"
+        elif stage_id == current_step:
+            stage_state = "active"
+        else:
+            stage_state = "pending"
+        if stage_id == "critic_review" and state.get("repair_rounds", 0):
+            detail = (
+                f"发现报告问题并触发修复，已完成 {state['repair_rounds']} 轮重新审核"
+            )
+        stages.append(
+            {
+                "id": stage_id,
+                "label": label,
+                "detail": detail,
+                "state": stage_state,
+            }
+        )
+
+    request = state.get("request", {})
+    latest = metrics.get("latest", {}) if metrics else {}
+    cards = []
+    if latest:
+        cards = [
+            {
+                "label": "最新收入",
+                "value": _money(latest.get("revenue"), " 百万"),
+                "hint": latest.get("period", ""),
+            },
+            {
+                "label": "收入同比",
+                "value": _pct(latest.get("revenue_growth")),
+                "hint": f"{latest.get('period', '')} vs prior year",
+            },
+            {
+                "label": "营业利润率",
+                "value": _pct(latest.get("operating_margin")),
+                "hint": f"较首期 {metrics['change']['operating_margin_vs_first'] * 100:.1f} pp",
+            },
+            {
+                "label": "自由现金流",
+                "value": _money(latest.get("free_cash_flow"), " 百万"),
+                "hint": f"FCF margin {_pct(latest.get('free_cash_flow_margin'))}",
+            },
+            {
+                "label": "净债务 / 净现金",
+                "value": _money(latest.get("net_debt"), " 百万"),
+                "hint": "负值代表净现金" if latest.get("net_cash_position") else "正值为净债务",
+            },
+            {
+                "label": "稀释 EPS",
+                "value": _money(latest.get("diluted_eps")),
+                "hint": f"同比 {_pct(latest.get('diluted_eps_growth'))}",
+            },
+        ]
+
+    model_runtime = manifest.get("model_runtime") or [
+        draft.get("model_audit"),
+        review.get("model_audit"),
+    ]
+    model_runtime = [item for item in model_runtime if item]
+    for item in model_runtime:
+        item["status_label"] = {
+            "ok": "调用成功",
+            "not_configured": "未配置",
+            "auth_failed": "认证失败",
+            "permission_denied": "权限不足",
+            "failed": "调用失败，已回退",
+            "empty_response": "无最终内容，已回退",
+        }.get(item.get("status"), str(item.get("status", "unknown")))
+
+    preview_html = (
+        f"/download/{urllib.parse.quote(run_id)}/brief.html"
+        if (run_root / "brief.html").is_file()
+        else None
+    )
+    final_links = {}
+    if status == "delivered":
+        final_links = {
+            "html": preview_html,
+            "pdf": f"/download/{urllib.parse.quote(run_id)}/brief.pdf",
+            "manifest": f"/download/{urllib.parse.quote(run_id)}/delivery-manifest.json",
+        }
+
+    last_event = state.get("events", [])[-1] if state.get("events") else {}
+    message = {
+        "running": "系统正在执行当前阶段，进度会自动更新。",
+        "awaiting_approval": "报告、图表和审计记录已经通过技术检查。请先审阅，再由 Human Owner 明确批准。",
+        "delivered": "Human Owner 已批准，最终 HTML、PDF 和审计清单已解锁。",
+        "interrupted": "上次运行保留了已验证的中间结果，可以从检查点继续。",
+        "blocked": last_event.get("details", {}).get(
+            "message", "质量控制发现了必须处理的问题。"
+        ),
+    }.get(status, STATUS_LABELS.get(status, "状态未知"))
+
+    return {
+        "run_id": run_id,
+        "status": status,
+        "status_label": STATUS_LABELS.get(status, status),
+        "message": message,
+        "company": request.get("company", metrics.get("company", "")),
+        "ticker": request.get("ticker", metrics.get("ticker", "")),
+        "task_definition": request.get("task_definition", ""),
+        "provider": request.get("provider_mode", ""),
+        "input_format": evidence.get("input_format", ""),
+        "as_of": metrics.get("as_of", ""),
+        "dataset_status": metrics.get("dataset_status", ""),
+        "research_posture": metrics.get("research_posture", ""),
+        "stages": stages,
+        "cards": cards,
+        "paragraphs": draft.get("paragraphs", []),
+        "generation_mode": draft.get("generation_mode", ""),
+        "model_runtime": model_runtime,
+        "repair_rounds": state.get("repair_rounds", 0),
+        "critic": {
+            "verdict": review.get("verdict", ""),
+            "critical_count": review.get("critical_count", 0),
+            "findings": review.get("findings", []),
+        },
+        "approval": approval or None,
+        "preview_html": preview_html,
+        "links": final_links,
+        "last_event": last_event,
+    }
+
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "NorthstarDemo/1.0"
@@ -28,7 +230,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path.startswith("/api/status/"):
             run_id = self.path.rsplit("/", 1)[-1]
-            payload = RUNS.get(run_id, {"status": "unknown"})
+            payload = build_status_payload(run_id)
             self._send_json(payload)
             return
         if self.path.startswith("/download/"):
@@ -116,6 +318,10 @@ class Handler(BaseHTTPRequestHandler):
                     run_id=run_id,
                     provider_mode=provider_mode,
                     repair_demo=bool(payload.get("repair_demo")),
+                    task_definition=str(
+                        payload.get("task_definition")
+                        or "Assess the supplied financial evidence without market data."
+                    ),
                 )
                 result = Workflow(request, ROOT).run()
                 RUNS[run_id] = result

@@ -44,6 +44,10 @@ class WorkflowRequest:
     resume: bool = False
     provider_mode: str = "deterministic"
     repair_demo: bool = False
+    task_definition: str = (
+        "Assess the revenue-growth, profitability, cash-flow, leverage, and diluted-EPS "
+        "trajectory using only the supplied financial evidence. Do not fetch market data."
+    )
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -54,6 +58,7 @@ class WorkflowRequest:
             "run_id": self.run_id,
             "provider_mode": self.provider_mode,
             "repair_demo": self.repair_demo,
+            "task_definition": self.task_definition,
         }
 
 

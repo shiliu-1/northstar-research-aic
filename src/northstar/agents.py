@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,21 @@ def _parse_json_object(text: str) -> dict[str, Any] | None:
     return parsed if isinstance(parsed, dict) else None
 
 
+def _number_present(text: str, target: float, percentage: bool = False) -> bool:
+    tokens = re.findall(r"-?\d[\d,]*(?:\.\d+)?%?", text)
+    candidates = []
+    for token in tokens:
+        is_percentage = token.endswith("%")
+        if percentage != is_percentage:
+            continue
+        value = float(token.rstrip("%").replace(",", ""))
+        if percentage:
+            value /= 100
+        candidates.append(value)
+    tolerance = max(1e-9, abs(target) * 0.002)
+    return any(abs(candidate - target) <= tolerance for candidate in candidates)
+
+
 def _model_audit(
     role: str, payload: dict[str, Any], response: Any
 ) -> dict[str, Any]:
@@ -60,6 +76,10 @@ def _model_evidence(evidence: dict[str, Any]) -> dict[str, Any]:
     return {
         "company": evidence["company"],
         "ticker": evidence["ticker"],
+        "task_definition": evidence.get(
+            "task_definition",
+            "Assess only the supplied financial evidence.",
+        ),
         "metadata": evidence["metadata"],
         "rows": evidence["rows"],
         "limitations": evidence["limitations"],
@@ -112,28 +132,43 @@ class ReportAgent:
         change = metrics["change"]
         fallback_paragraphs = [
             (
-                f"On the synthetic demonstration dataset, {metrics['company']} "
-                f"({metrics['ticker']}) generated {_money(latest['revenue'])} of revenue "
-                f"in {latest['period']}, growing {_pct(latest['revenue_growth'])} "
-                f"from the prior period [{latest['source_id']}]."
+                f"Task and scope: this brief assesses the supplied financial trajectory for "
+                f"{metrics['company']} ({metrics['ticker']}) without fetching market prices "
+                f"or peer data. The dataset is a synthetic demonstration and covers "
+                f"{metrics['periods'][0]} through {metrics['periods'][-1]} "
+                f"[{latest['source_id']}]."
+            ),
+            (
+                f"Revenue and scale: {latest['period']} revenue was {_money(latest['revenue'])} "
+                f"in {metrics['currency']} millions, up {_pct(latest['revenue_growth'])} from "
+                f"the prior period. The compound annual growth rate from the first period was "
+                f"{_pct(latest['revenue_cagr'])} [{latest['source_id']}]."
             ),
             (
                 f"Gross margin was {_pct(latest['gross_margin'])}, operating margin was "
                 f"{_pct(latest['operating_margin'])}, and net margin was "
                 f"{_pct(latest['net_margin'])}. Operating margin changed by "
                 f"{change['operating_margin_vs_first'] * 100:.1f} percentage points "
-                f"versus the first period in the dataset."
+                f"versus the first period; diluted EPS was {_money(latest['diluted_eps'])} "
+                f"and changed {_pct(latest['diluted_eps_growth'])} year over year."
             ),
             (
                 f"Free cash flow was {_money(latest['free_cash_flow'])} and free-cash-flow margin "
                 f"was {_pct(latest['free_cash_flow_margin'])}. Net debt ended at "
-                f"{_money(latest['net_debt'])}, a change of {_money(change['net_debt_vs_first'])} "
-                f"versus the first period."
+                f"{_money(latest['net_debt'])}, equivalent to a "
+                f"{'net cash' if latest['net_cash_position'] else 'net debt'} position, and "
+                f"changed by {_money(change['net_debt_vs_first'])} versus the first period."
+            ),
+            (
+                "Analyst follow-up: monitor revenue growth, margin durability, cash "
+                "conversion, and balance-sheet flexibility. The supplied evidence contains "
+                "no market valuation or peer benchmark, so those areas remain outside scope."
             ),
             (
                 f"The deterministic research posture is '{metrics['research_posture']}'. "
-                "This summarizes the observed financial trajectory; it is not a valuation, "
-                "price target, recommendation, or investment-advice conclusion."
+                "This summarizes only the observed supplied trajectory. It is not a valuation, "
+                "price target, recommendation, or investment-advice conclusion, and human "
+                "approval is required before external use."
             ),
         ]
         if repair_findings:
@@ -202,19 +237,22 @@ class CriticAgent:
         latest = metrics["latest"]
 
         required_claims = {
-            "revenue": _money(latest["revenue"]),
-            "revenue_growth": _pct(latest["revenue_growth"]),
-            "operating_margin": _pct(latest["operating_margin"]),
-            "free_cash_flow": _money(latest["free_cash_flow"]),
+            "revenue": (float(latest["revenue"]), False),
+            "revenue_growth": (float(latest["revenue_growth"]), True),
+            "operating_margin": (float(latest["operating_margin"]), True),
+            "free_cash_flow": (float(latest["free_cash_flow"]), False),
         }
-        for key, expected in required_claims.items():
-            if expected != "n/a" and expected not in text:
+        for key, (expected, percentage) in required_claims.items():
+            if not _number_present(text, expected, percentage=percentage):
                 findings.append(
                     self._finding(
                         "critical",
                         f"missing_metric_{key}",
-                        f"Draft does not show the checked value {expected}.",
-                        {"expected": expected},
+                        f"Draft does not show the checked numeric value for {key}.",
+                        {
+                            "expected": expected,
+                            "expected_percent": percentage,
+                        },
                     )
                 )
 
@@ -249,7 +287,7 @@ class CriticAgent:
         critic_payload = {
             "draft": {
                 "paragraphs": draft["paragraphs"],
-                "key_figures": draft["key_figures"],
+                "key_figures": draft.get("key_figures", {}),
             },
             "evidence": _model_evidence(evidence),
             "metrics": metrics,

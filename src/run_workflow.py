@@ -33,6 +33,13 @@ def main() -> int:
     )
     parser.add_argument("--repair-demo", action="store_true")
     parser.add_argument(
+        "--task",
+        default=(
+            "Assess the revenue-growth, profitability, cash-flow, leverage, and diluted-EPS "
+            "trajectory using only the supplied financial evidence. Do not fetch market data."
+        ),
+    )
+    parser.add_argument(
         "--fail-after",
         choices=[
             "validate_request",
@@ -66,6 +73,7 @@ def main() -> int:
         resume=args.resume,
         provider_mode=args.provider,
         repair_demo=args.repair_demo,
+        task_definition=args.task,
     )
     try:
         result = Workflow(

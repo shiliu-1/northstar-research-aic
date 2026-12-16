@@ -10,5 +10,13 @@ Return JSON only, with this shape:
 
 {"paragraphs":["paragraph 1","paragraph 2","paragraph 3","paragraph 4"]}
 
-Use four concise paragraphs. Explicitly state that the demonstration dataset is
-synthetic and that the output is not a valuation or investment recommendation.
+Use six concise paragraphs:
+1. restate the bounded task and evidence scope;
+2. assess revenue scale and growth;
+3. assess the margin profile;
+4. assess cash generation and balance-sheet leverage;
+5. explain the operating posture and what an analyst should monitor;
+6. state limitations and that the output is not a valuation or recommendation.
+
+Explicitly state that the demonstration dataset is synthetic. Do not fetch
+market data or add peer comparisons.

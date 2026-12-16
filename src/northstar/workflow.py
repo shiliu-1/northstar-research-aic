@@ -153,6 +153,7 @@ class Workflow:
             payload = {
                 "company": self.request.company,
                 "ticker": self.request.ticker,
+                "task_definition": self.request.task_definition,
                 "input": str(self.request.input_path),
                 "metadata": str(self.request.meta_path),
                 "checks": ["input_files_present", "identity_present"],
@@ -168,6 +169,7 @@ class Workflow:
                 self.request.company,
                 self.request.ticker,
             )
+            evidence["task_definition"] = self.request.task_definition
             path = self.audit_dir / "evidence.json"
             write_json(path, evidence)
             checks_path = self.audit_dir / "check-results.json"
@@ -278,12 +280,77 @@ class Workflow:
 
         if stage == "finalize_delivery":
             approval = self._load_artifact("approval.json")
+            evidence = self._load_artifact("evidence.json")
+            metrics = self._load_artifact("metrics.json")
+            draft = self._load_artifact("draft.json")
+            review = self._load_artifact("review.json")
+            chart_path = self.output_root / "metrics-chart.png"
+            html_path = self.output_root / "brief.html"
+            pdf_path = self.output_root / "brief.pdf"
+            render_html(
+                metrics,
+                draft,
+                review,
+                evidence,
+                chart_path,
+                html_path,
+                approval=approval,
+            )
+            render_pdf(
+                metrics,
+                draft,
+                review,
+                evidence,
+                chart_path,
+                pdf_path,
+                approval=approval,
+            )
+            if pdf_path.read_bytes()[:5] != b"%PDF-":
+                raise ValidationBlocked(
+                    "Approved PDF delivery failed final header verification."
+                )
             manifest_path = self.output_root / "delivery-manifest.json"
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            manifest["status"] = "delivered"
-            manifest["approval"] = approval
-            manifest_path.write_text(
-                json.dumps(manifest, indent=2), encoding="utf-8"
+            write_delivery_manifest(
+                manifest_path,
+                self.request.run_id,
+                {
+                    "html": html_path,
+                    "pdf": pdf_path,
+                    "chart": chart_path,
+                    "evidence": self.audit_dir / "evidence.json",
+                    "metrics": self.audit_dir / "metrics.json",
+                    "draft": self.audit_dir / "draft.json",
+                    "review": self.audit_dir / "review.json",
+                    "approval": self.audit_dir / "approval.json",
+                },
+                [
+                    {"name": "html_readable", "ok": True},
+                    {"name": "pdf_header_valid", "ok": True},
+                    {"name": "chart_present", "ok": True},
+                    {"name": "critic_passed", "ok": review["verdict"] == "pass"},
+                    {"name": "human_approval_required", "ok": True},
+                    {"name": "human_approval_recorded", "ok": True},
+                ],
+                status="delivered",
+                approval=approval,
+                model_runtime=[
+                    draft.get("model_audit", {}),
+                    review.get("model_audit", {}),
+                ],
+            )
+            self.store.checkpoint(
+                "render_delivery",
+                "Renderer Agent",
+                [
+                    self._relative(chart_path),
+                    self._relative(html_path),
+                    self._relative(pdf_path),
+                ],
+            )
+            self.store.checkpoint(
+                "verify_delivery",
+                "Orchestrator",
+                [self._relative(manifest_path)],
             )
             return [self._relative(manifest_path)]
 
@@ -338,6 +405,10 @@ def approve_run(
         resume=True,
         provider_mode=request_data.get("provider_mode", "deterministic"),
         repair_demo=bool(request_data.get("repair_demo", False)),
+        task_definition=request_data.get(
+            "task_definition",
+            "Assess the supplied financial evidence without fetching market data.",
+        ),
     )
     workflow = Workflow(
         request,

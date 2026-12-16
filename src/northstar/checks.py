@@ -247,6 +247,18 @@ def calculate_metrics(evidence: dict[str, Any]) -> dict[str, Any]:
     latest_fcf = fcf[-1]
     latest_net_debt = net_debt[-1]
     net_debt_to_fcf = latest_net_debt / latest_fcf if latest_fcf else None
+    latest_net_income = float(latest["net_income"])
+    free_cash_flow_conversion = (
+        latest_fcf / latest_net_income if latest_net_income > 0 else None
+    )
+    operating_cash_conversion = (
+        float(latest["operating_cash_flow"]) / latest_net_income
+        if latest_net_income > 0
+        else None
+    )
+    diluted_eps_growth = (
+        eps[-1] / eps[-2] - 1 if eps[-2] not in {0, None} else None
+    )
 
     trajectory_checks = {
         "revenue_growth_positive": latest_growth > 0,
@@ -275,6 +287,10 @@ def calculate_metrics(evidence: dict[str, Any]) -> dict[str, Any]:
         "periods": periods,
         "series": {
             "revenue": revenue,
+            "revenue_growth": [
+                None if index == 0 else revenue[index] / revenue[index - 1] - 1
+                for index in range(len(revenue))
+            ],
             "gross_margin": gross_margin,
             "operating_margin": operating_margin,
             "net_margin": net_margin,
@@ -295,7 +311,11 @@ def calculate_metrics(evidence: dict[str, Any]) -> dict[str, Any]:
             "free_cash_flow_margin": latest_fcf / revenue[-1],
             "net_debt": latest_net_debt,
             "net_debt_to_fcf": net_debt_to_fcf,
+            "free_cash_flow_conversion": free_cash_flow_conversion,
+            "operating_cash_conversion": operating_cash_conversion,
             "diluted_eps": eps[-1],
+            "diluted_eps_growth": diluted_eps_growth,
+            "net_cash_position": latest_net_debt < 0,
         },
         "change": {
             "gross_margin_vs_first": gross_margin[-1] - gross_margin[0],

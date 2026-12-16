@@ -69,7 +69,17 @@ def propose(
     root = _proposal_root(project_root, proposal_id)
     root.mkdir(parents=True, exist_ok=False)
     lowered = feedback.lower()
-    if any(word in lowered for word in ("model", "provider", "agent", "llm")):
+    if any(
+        word in lowered
+        for word in ("界面", "页面", "json", "审批", "critic", "进度", "ui")
+    ):
+        target = "frontend/index.html + src/demo_server.py + tests/test_agents.py"
+        change = (
+            "Replace raw data readouts with a task-centered interface showing readable "
+            "Agent progress, checked metrics, critic status, approval, and a numeric-"
+            "equivalence regression test."
+        )
+    elif any(word in lowered for word in ("model", "provider", "agent", "llm")):
         target = "src/northstar/provider.py + delivery manifest"
         change = (
             "Expose provider/model/runtime status in the delivery manifest and keep a "
