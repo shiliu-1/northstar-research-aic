@@ -11,7 +11,7 @@ python -m unittest discover -s tests -v
 Observed result:
 
 ```text
-Ran 8 tests
+Ran 9 tests
 OK
 ```
 
@@ -26,6 +26,7 @@ Covered checks:
 - an interrupted run resumes from a verified checkpoint
 - an intentional critic failure triggers repair and a passing second review
 - Evo feedback produces a candidate, runs tests, and records human adoption
+- Critic numeric checks accept equivalent formatting such as `14.39%` and `14.4%`
 
 ## Baseline delivery
 
@@ -51,6 +52,7 @@ artifact hashes, checks, and model-runtime evidence.
 - prompt and response hashes
 - token usage and reasoning-token details in the JSON audit
 - final narrative generation mode `model`
+- six model-written paragraphs rather than template fallback
 
 The local credential is read from `.codex/auth.json` and is never copied into
 the repository, outputs, manifests, or logs.
@@ -106,5 +108,12 @@ The local server supports:
 - `POST /api/approve/<run-id>` for the human approval gate
 - `POST /api/evolution/<run-id>` for an Evo proposal
 - download links for HTML, PDF, chart, and manifest
+
+The final UI verification checked that:
+
+- the task contract, workflow progress, metrics, model status, critic, and approval render as readable cards
+- no raw JSON or `<pre>` output is injected into the page
+- approval changes the status from `awaiting_approval` to `delivered`
+- the report changes from a locked preview to released links after approval
 
 URL: `http://127.0.0.1:8765`

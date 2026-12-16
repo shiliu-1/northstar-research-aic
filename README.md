@@ -75,10 +75,15 @@ The interface supports:
 
 - CSV or PDF evidence input
 - deterministic, DeepSeek, Kimi OAuth, or OpenAI-compatible providers
+- an explicit task contract stating evidence scope and prohibited actions
+- readable Agent progress, checked metrics, Critic results, and approval state
 - an intentional critic-failure/repair demonstration
 - the human approval button
 - customer feedback submission for the Evo stage
 - HTML/PDF/audit-download links
+
+Raw JSON is never printed into the page. Technical details remain available in
+the downloaded audit files.
 
 ## Model providers
 
@@ -117,6 +122,12 @@ Every model call records provider, model, status, prompt hash, response hash,
 finish reason, and usage metadata in the manifest. A live-model failure is
 visible and falls back to the deterministic narrative rather than pretending
 that the call succeeded.
+
+The report contains a task contract, six-part interpretation, a detailed
+fiscal-year performance table, cash-flow and leverage table, formulas,
+Agent-runtime evidence, critic status, limitations, and the human approval
+badge. Critic numeric checks compare values with tolerances rather than requiring
+identical number formatting.
 
 ## Human approval gate
 

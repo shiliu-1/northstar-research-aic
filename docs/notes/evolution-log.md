@@ -36,15 +36,19 @@ verdict of `pass` with zero findings.
 
 ## Controlled feedback adoption
 
-The delivered baseline was linked to reviewer feedback requesting that model
-provider status and fallback reasons be visible in the delivery manifest.
+The delivered baseline was linked to reviewer feedback requesting that the raw
+data-style control page be replaced with a task-centered interface containing
+the task contract, readable Agent progress, checked metrics, critic results,
+and the human approval gate. The feedback also requested a regression test for
+equivalent numeric formatting such as `14.39%` and `14.4%`.
 
-The candidate affected `src/northstar/provider.py` and the manifest. The fixed
-eight-test suite completed successfully, and the proposal was explicitly
-adopted by `ws`. Evidence is retained in:
+The candidate affected `frontend/index.html`, `src/demo_server.py`,
+`src/northstar/agents.py`, and `tests/test_agents.py`. The fixed nine-test suite
+completed successfully, and the proposal was explicitly adopted by `ws`.
+Evidence is retained in:
 
-- `output/evolution/20261213-060449-bd0eab/proposal.json`
-- `output/evolution/20261213-060449-bd0eab/evaluation.log`
+- `output/evolution/20261216-142723-2c5b45/proposal.json`
+- `output/evolution/20261216-142723-2c5b45/evaluation.log`
 - `docs/notes/evolution-adoptions.json`
 
 The rollback path is to revert the candidate commit and retain the prior active
