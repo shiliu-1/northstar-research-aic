@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import base64
+import html
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -18,6 +21,8 @@ AGENT = "#eaf3fb"
 CONTROL = "#fff4d6"
 HUMAN = "#e6f6ed"
 OUTPUT = "#f0eafa"
+DIAGRAM_START = "<!-- DIAGRAM_DATA:START -->"
+DIAGRAM_END = "<!-- DIAGRAM_DATA:END -->"
 
 
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
@@ -172,11 +177,130 @@ def make_team_diagram() -> None:
     image.save(DOCS / "team-workflow-annotated.png")
 
 
+def png_data_uri(path: Path) -> str:
+    return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def embedded_figure(image_name: str, alt: str, caption: str) -> str:
+    uri = png_data_uri(DOCS / image_name)
+    return "\n".join(
+        [
+            DIAGRAM_START,
+            '<figure style="margin: 1rem 0;">',
+            (
+                f'<img src="{uri}" alt="{html.escape(alt, quote=True)}" '
+                'style="display:block;width:100%;height:auto;border:1px solid #cbd8e6;'
+                'border-radius:10px;background:#ffffff;" />'
+            ),
+            (
+                '<figcaption style="margin-top:0.5rem;color:#486581;font-size:0.95rem;">'
+                f"{html.escape(caption)}</figcaption>"
+            ),
+            "</figure>",
+            DIAGRAM_END,
+        ]
+    )
+
+
+def embed_in_markdown(
+    document: Path,
+    image_name: str,
+    alt: str,
+    caption: str,
+) -> None:
+    text = document.read_text(encoding="utf-8")
+    block = embedded_figure(image_name, alt, caption)
+    existing = re.compile(
+        re.escape(DIAGRAM_START) + r".*?" + re.escape(DIAGRAM_END),
+        flags=re.DOTALL,
+    )
+    if existing.search(text):
+        text = existing.sub(lambda _: block, text, count=1)
+    else:
+        reference = re.compile(r"!\[[^\]]*\]\(" + re.escape(image_name) + r"\)")
+        if not reference.search(text):
+            raise RuntimeError(
+                f"Markdown image reference for {image_name} not found in {document}"
+            )
+        text = reference.sub(lambda _: block, text, count=1)
+    document.write_text(text, encoding="utf-8")
+
+
+def make_self_contained_html() -> None:
+    entries = [
+        (
+            "Northstar Research：证据简报长程工作流",
+            "从 Human Owner 任务、证据门、分析、报告、Critic、渲染、验证到最终批准的全流程。",
+            png_data_uri(DOCS / "workflow.png"),
+        ),
+        (
+            "Northstar Research：带注释的智能体团队与工作流",
+            "按所有权与控制、证据与分析、生成与交付、持久状态和验收四个区域组织。",
+            png_data_uri(DOCS / "team-workflow-annotated.png"),
+        ),
+    ]
+    cards = []
+    for title, description, uri in entries:
+        cards.append(
+            "\n".join(
+                [
+                    "<section>",
+                    f"<h2>{html.escape(title)}</h2>",
+                    f"<p>{html.escape(description)}</p>",
+                    f'<img src="{uri}" alt="{html.escape(title, quote=True)}" />',
+                    "</section>",
+                ]
+            )
+        )
+    page = "\n".join(
+        [
+            "<!doctype html>",
+            '<html lang="zh-CN">',
+            "<head>",
+            '<meta charset="utf-8" />',
+            '<meta name="viewport" content="width=device-width, initial-scale=1" />',
+            "<title>Northstar Research 图表</title>",
+            "<style>",
+            "body{margin:0;background:#f4f8fb;color:#102a43;font-family:Arial,'Microsoft YaHei',sans-serif;}",
+            "main{max-width:1180px;margin:0 auto;padding:32px 20px 60px;}",
+            "h1{font-size:1.8rem;margin:0 0 24px;}",
+            "section{background:#fff;border:1px solid #cbd8e6;border-radius:14px;padding:22px;margin:0 0 24px;}",
+            "h2{font-size:1.25rem;margin:0 0 8px;}",
+            "p{margin:0 0 16px;color:#486581;line-height:1.6;}",
+            "img{display:block;width:100%;height:auto;border:1px solid #cbd8e6;border-radius:10px;}",
+            "</style>",
+            "</head>",
+            "<body><main>",
+            "<h1>Northstar Research 图表</h1>",
+            *cards,
+            "</main></body>",
+            "</html>",
+        ]
+    )
+    (DOCS / "diagrams.html").write_text(page, encoding="utf-8")
+
+
 def main() -> None:
     DOCS.mkdir(parents=True, exist_ok=True)
     make_workflow()
     make_team_diagram()
-    print("Rendered docs/workflow.png and docs/team-workflow-annotated.png")
+    embed_in_markdown(
+        DOCS / "architecture.md",
+        "workflow.png",
+        "Northstar Research 证据简报工作流图",
+        "工作流图：Agent 负责提案或生成，Harness 负责门控，最终发布需要 Human Owner 审批。",
+    )
+    embed_in_markdown(
+        DOCS / "agent-team-design.md",
+        "team-workflow-annotated.png",
+        "Northstar Research 带注释的智能体团队与工作流图",
+        "团队与工作流图：蓝色为 Agent，琥珀色为 Harness 门，绿色为 Human Owner，紫色为持久化输出。",
+    )
+    make_self_contained_html()
+    print(
+        "Rendered PNG diagrams, embedded both directly into Markdown, "
+        "and generated docs/diagrams.html"
+    )
 
 
 if __name__ == "__main__":

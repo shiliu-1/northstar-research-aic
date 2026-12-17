@@ -14,7 +14,7 @@ Sources:
 | 2 | Define company, customer, financial need, product, and customer value | `docs/company-product-brief.md`: Northstar Research serves investment analysts with auditable earnings briefs | Complete |
 | 3 | Explain what the customer receives and how quality is judged | HTML/PDF/agent-audit outputs; quality table covers traceability, reproducibility, numeric integrity, review, recovery, approval, and runtime evidence | Complete |
 | 4 | Ambitious but bounded scope | CSV and PDF evidence, live Report/Critic models, approval, recovery, repair, Evo, HTML/PDF; market-data independence explicitly defined | Complete |
-| 5 | Annotated team and workflow diagram | `docs/agent-team-design.md` + `docs/team-workflow-annotated.svg`; frontend also renders the full nine-stage workflow | Complete |
+| 5 | Annotated team and workflow diagram | `docs/agent-team-design.md` embeds `docs/team-workflow-annotated.png` directly; `docs/diagrams.html` embeds both diagrams; frontend also renders the full nine-stage workflow | Complete |
 | 6 | Explain coordination and handoffs | Pipeline plus delegated Report/Critic roles; contracts, gates, checkpoints, repair packet, and final approval documented | Complete |
 | 7 | Per-role inputs, outputs, tools, skills, knowledge, and permissions | Dedicated role matrix in `docs/agent-team-design.md`; executable role classes in `src/northstar/agents.py` | Complete |
 | 8 | Division of work, dependencies, and handoffs to product acceptance | `validate -> evidence -> metrics -> draft -> critic -> render -> verify -> approval -> finalize`; persisted state and artifacts prove dependencies | Complete |

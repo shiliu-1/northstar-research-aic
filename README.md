@@ -30,15 +30,15 @@ The complete final-project and TA-QA checklist is mapped to concrete files in
 For FinalProject requirement 2, start with
 [docs/agent-team-design.md](docs/agent-team-design.md) and the dedicated
 annotated diagram
-[docs/team-workflow-annotated.svg](docs/team-workflow-annotated.svg).
+[docs/team-workflow-annotated.png](docs/team-workflow-annotated.png).
 
 ## Viewing the diagrams
 
-`docs/architecture.md` and `docs/agent-team-design.md` embed local PNG diagrams.
-Some basic Windows Markdown viewers do not render local images or Mermaid
-blocks; use VS Code's Markdown Preview, a GitHub/GitLab Markdown viewer, or open
-the PNG/SVG files directly. Every diagram Markdown file also includes a Mermaid
-text fallback.
+`docs/architecture.md` and `docs/agent-team-design.md` embed the PNG bytes
+directly in each Markdown file, so no relative image lookup is required.
+For the most reliable display, double-click [docs/diagrams.html](docs/diagrams.html)
+or open the PNG/SVG files directly. Every diagram Markdown file also includes
+a Mermaid text fallback.
 
 ## Core workflow
 

@@ -11,7 +11,7 @@ python -m unittest discover -s tests -v
 Observed result:
 
 ```text
-Ran 13 tests
+Ran 14 tests
 OK
 ```
 
@@ -30,7 +30,8 @@ Covered checks:
 - runtime code contains no home-directory, `.codex/auth.json`, or `C:\Users` dependency
 - recorded model responses replay identically without a credential
 - common financial-statement column aliases extract from generic text PDF tables
-- both Markdown diagram images exist as PNG and have Mermaid text fallbacks
+- both Markdown files embed decodable PNG bytes directly and retain Mermaid fallbacks
+- `docs/diagrams.html` embeds both PNG diagrams without external file requests
 
 ## Baseline delivery
 
