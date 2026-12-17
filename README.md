@@ -276,8 +276,11 @@ virtual environments, and credentials.
 
 ## Repository
 
-The ZIP contains the complete local Git history and does not require a remote
-repository. If a GitHub URL is added later, follow the safe steps in
+GitHub: <https://github.com/shiliu-1/northstar-research-aic>
+
+The submission ZIP also contains the complete local `.git/` history, so a
+reviewer can inspect every commit even without network access. Publishing and
+credential-handling notes are in
 [docs/github-publishing.md](docs/github-publishing.md).
 
 ## Limitations

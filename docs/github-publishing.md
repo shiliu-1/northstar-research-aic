@@ -1,25 +1,22 @@
-# Publishing the Local Repository to GitHub
+# GitHub Repository
 
 The assignment requires a complete local `.git/` in the submitted ZIP. A remote
-GitHub URL is optional ("if applicable"), and the repository does not currently
-have one.
+GitHub URL is optional ("if applicable"); this project publishes the complete
+history to:
 
-To add one after submission preparation:
+<https://github.com/shiliu-1/northstar-research-aic>
 
-1. Create an empty **private** GitHub repository for this project, without a
-   generated README, license, or `.gitignore`.
-2. Run these commands from the project folder:
+The local `main` branch tracks `origin/main`. To verify or reproduce the remote:
 
 ```bash
-git remote add origin https://github.com/<your-account>/<repo>.git
-git push -u origin main
+git remote -v
+git fetch origin
+git status
 ```
 
-3. Put the resulting URL in the `Repository` section of `README.md` and commit
-   that documentation change before making the final ZIP.
-
 Never paste a token into the URL, README, command history, or project files.
-Use GitHub's normal credential manager or SSH authentication.
+Use GitHub's official browser/device authorization, Git Credential Manager, or
+SSH authentication.
 
-The submitted ZIP already contains the complete local history, so no remote
-access is required for a reviewer to inspect the commits.
+The submitted ZIP also contains the complete local history, so a reviewer can
+inspect every commit without network access.

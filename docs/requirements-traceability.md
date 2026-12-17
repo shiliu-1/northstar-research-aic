@@ -25,7 +25,7 @@ Sources:
 | 13 | Company and product brief | `docs/company-product-brief.md` | Complete |
 | 14 | Configuration, implementation, inputs, and output descriptions | `README.md`, `.env.example`, `.gitignore`, sample CSV/PDF/metadata, audit files, and delivery manifests | Complete |
 | 15 | Evidence of verification, updates, and recovery | `docs/notes/verification-evidence.md`, `docs/notes/evolution-log.md`, Recovery run, Repair run, Evo test/adoption files | Complete |
-| 16 | README identity, customer, product, setup, dependencies, file guide, repository URL if applicable | Root `README.md`; GitHub URL is explicitly marked optional because no remote is configured | Complete |
+| 16 | README identity, customer, product, setup, dependencies, file guide, repository URL if applicable | Root `README.md`; GitHub remote is <https://github.com/shiliu-1/northstar-research-aic> and full local `.git/` remains in the ZIP | Complete |
 | 17 | Meaningful commits through development | Linear `main` history records scaffolding, architecture, implementation, UI, tests, live model, approval, repair, PDF, and Evo evidence | Complete |
 | 18 | Single ZIP, all files, complete hidden `.git/`, final changes committed, no shallow history | `src/package_submission.py` includes `.git/`; archive verification confirms `.git/HEAD` and full history; archive name is `<student-id>-aic.zip` | Complete |
 | 19 | Exclude credentials, private client data, secrets | `.gitignore`, explicit packaging excludes, secret scan, deterministic offline default; model keys come only from environment variables | Complete |
@@ -60,21 +60,20 @@ Sources:
   outside the prototype scope.
 - DeepSeek live mode requires the evaluator to provide `DEEPSEEK_API_KEY`.
   Offline mode still completes the full workflow and visibly labels fallback.
-- No remote GitHub repository is configured, so the README states that the URL
-  field is currently not applicable.
 - Image-only / OCR-scanned PDFs and arbitrary visual table layouts require a
   separate OCR/template adapter and are explicitly rejected rather than guessed.
 
 ## Self-assessment
 
 Against the explicit FinalProject requirements and TA Q&A, the current prototype
-is estimated at **98/100**:
+is estimated at **99/100**:
 
 - architecture and workflow completeness: strong
 - role ownership and harness separation: strong
 - deterministic calculations and verification: strong
 - recovery, repair, approval, and Evo evidence: strong
-- portability and privacy: strong
+- GitHub publication, portability, and privacy: strong
 - final report and demonstration quality: strong
-- residual deductions are limited to optional remote publication and production
-  concerns outside the requested prototype.
+- the remaining bounded limitation is optional OCR/layout support for
+  image-only scanned PDFs; production auth and multi-tenant deployment are
+  outside the requested prototype.

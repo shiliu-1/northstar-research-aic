@@ -32,6 +32,7 @@ Covered checks:
 - common financial-statement column aliases extract from generic text PDF tables
 - both Markdown files embed decodable PNG bytes directly and retain Mermaid fallbacks
 - `docs/diagrams.html` embeds both PNG diagrams without external file requests
+- the published GitHub repository URL and remote tracking are recorded in `README.md`
 
 ## Baseline delivery
 
