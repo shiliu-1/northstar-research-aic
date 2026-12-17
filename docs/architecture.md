@@ -1,6 +1,25 @@
 # Northstar Research: Team, Workflow, and Harness
 
-![Workflow diagram](workflow.svg)
+![Workflow diagram](workflow.png)
+
+If your Markdown viewer does not render local images, open `workflow.svg`
+directly or use the text fallback:
+
+```mermaid
+flowchart LR
+  H[Human Owner] --> O[Orchestrator]
+  O --> E[Evidence Agent]
+  E --> G1[Python Evidence Gate]
+  G1 --> A[Analysis Agent]
+  A --> G2[Python Metric Gate]
+  G2 --> R[Report Agent]
+  R --> C[Critic Agent]
+  C -- pass --> V[Verification Gate]
+  C -- repair, max 2 --> R
+  V --> P[awaiting_approval]
+  P --> H
+  H -- approval.json --> D[delivered HTML / PDF]
+```
 
 The standalone response to FinalProject requirement 2 is
 [agent-team-design.md](agent-team-design.md), with the annotated diagram

@@ -1,6 +1,35 @@
 # 智能体团队与工作流设计
 
-![Annotated team and workflow](team-workflow-annotated.svg)
+![Annotated team and workflow](team-workflow-annotated.png)
+
+If your Markdown viewer does not render local images, open
+`team-workflow-annotated.svg` directly or use this compact fallback:
+
+```mermaid
+flowchart TB
+  subgraph Ownership[Ownership & Control]
+    H[Human Owner] --> OP[Orchestrator]
+    OP --> HG[Harness Gates]
+  end
+  subgraph EA[Evidence & Analysis]
+    EV[Evidence Agent] --> G1[Schema / source gate]
+    G1 --> AN[Analysis Agent]
+  end
+  subgraph GD[Generation & Delivery]
+    RP[Report Agent] --> CR[Critic Agent]
+    CR -- repair --> RP
+    CR -- pass --> RE[Renderer]
+    RE --> VG[Verification]
+  end
+  subgraph DA[Durable Acceptance]
+    AP[awaiting_approval] --> HA[Human approval]
+    HA --> DO[HTML / PDF / manifest]
+    EV --> CR
+    AN --> RP
+    VG --> AP
+    OP -. state / retries .-> EV
+  end
+```
 
 ## 简短设计说明
 

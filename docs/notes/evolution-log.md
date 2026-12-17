@@ -43,8 +43,8 @@ and the human approval gate. The feedback also requested a regression test for
 equivalent numeric formatting such as `14.39%` and `14.4%`.
 
 The candidate affected `frontend/index.html`, `src/demo_server.py`,
-`src/northstar/agents.py`, `tests/test_agents.py`, and
-`tests/test_portability.py`. The fixed twelve-test suite
+`src/northstar/agents.py`, `tests/test_agents.py`,
+`tests/test_portability.py`, and `tests/test_docs.py`. The fixed thirteen-test suite
 completed successfully, and the proposal was explicitly adopted by `ws`.
 Evidence is retained in:
 

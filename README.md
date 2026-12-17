@@ -32,6 +32,14 @@ For FinalProject requirement 2, start with
 annotated diagram
 [docs/team-workflow-annotated.svg](docs/team-workflow-annotated.svg).
 
+## Viewing the diagrams
+
+`docs/architecture.md` and `docs/agent-team-design.md` embed local PNG diagrams.
+Some basic Windows Markdown viewers do not render local images or Mermaid
+blocks; use VS Code's Markdown Preview, a GitHub/GitLab Markdown viewer, or open
+the PNG/SVG files directly. Every diagram Markdown file also includes a Mermaid
+text fallback.
+
 ## Core workflow
 
 ```text

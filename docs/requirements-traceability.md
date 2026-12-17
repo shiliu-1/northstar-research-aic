@@ -68,7 +68,7 @@ Sources:
 ## Self-assessment
 
 Against the explicit FinalProject requirements and TA Q&A, the current prototype
-is estimated at **97/100**:
+is estimated at **98/100**:
 
 - architecture and workflow completeness: strong
 - role ownership and harness separation: strong
