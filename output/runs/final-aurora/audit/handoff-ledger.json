@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "run_id": "final-aurora",
+  "status": "delivered",
+  "current_step": "complete",
+  "next_stage": null,
+  "handoffs": [
+    {
+      "sequence": 1,
+      "stage": "validate_request",
+      "producer": "Orchestrator",
+      "consumer": "Evidence Agent",
+      "acceptance_gate": "company, ticker, task contract, and input paths are present",
+      "failure_policy": "block before any evidence is parsed",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\audit\\request.json": "a19fe09969a866ca5e2664c51f376084ada3db80d1beff9622c621a41b8020fa",
+        "output\\runs\\final-aurora\\audit\\team-contract.json": "b94c75659ab5fed8b27514e9b5bfc2d9963687e4d06da3b7d1207919f782bb1c"
+      },
+      "completed_at": "2026-12-17T08:01:13Z",
+      "status": "accepted"
+    },
+    {
+      "sequence": 2,
+      "stage": "collect_evidence",
+      "producer": "Evidence Agent",
+      "consumer": "Verification Gate",
+      "acceptance_gate": "schema, numeric fields, periods, and source IDs pass",
+      "failure_policy": "reject the dataset without drafting prose",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\audit\\evidence.json": "ea38e9fa70ff3cecd69d6d1719f805d167d496a55bd127dbe1aba2f878efc32a",
+        "output\\runs\\final-aurora\\audit\\check-results.json": "d0e1b24ed06b9e7ad786d58a0c4c836ee1e9d363f5abdb342ddbb64bc27a5334"
+      },
+      "completed_at": "2026-12-17T08:01:13Z",
+      "status": "accepted"
+    },
+    {
+      "sequence": 3,
+      "stage": "compute_metrics",
+      "producer": "Analysis Agent",
+      "consumer": "Report Agent and Critic Agent",
+      "acceptance_gate": "metrics reconcile to evidence and accounting identities",
+      "failure_policy": "block and retain failed checks",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\audit\\metrics.json": "2cc2077432a896b81f69622a3dd177002f09a9879472d9328379d927d43ee406"
+      },
+      "completed_at": "2026-12-17T08:01:13Z",
+      "status": "accepted"
+    },
+    {
+      "sequence": 4,
+      "stage": "draft_report",
+      "producer": "Report Agent",
+      "consumer": "Critic Agent",
+      "acceptance_gate": "bounded draft with required figures, citations, and limits",
+      "failure_policy": "redraft with findings or block after budget exhaustion",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\audit\\draft.json": "ea9ef6bc44faa41ccce650a283d4a04ca75abcc187f947dce4e476fee6e72d5b"
+      },
+      "completed_at": "2026-12-17T08:01:13Z",
+      "status": "accepted"
+    },
+    {
+      "sequence": 5,
+      "stage": "critic_review",
+      "producer": "Critic Agent",
+      "consumer": "Orchestrator",
+      "acceptance_gate": "independent critic returns pass with zero critical findings",
+      "failure_policy": "repair up to two rounds, then block",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\audit\\review.json": "4643c50b72717c252e43ee21dbd5b9926e7fb2248be2bb610c58bf64ad0f06a1"
+      },
+      "completed_at": "2026-12-17T08:01:13Z",
+      "status": "accepted"
+    },
+    {
+      "sequence": 6,
+      "stage": "render_delivery",
+      "producer": "Renderer Agent",
+      "consumer": "Verification Gate",
+      "acceptance_gate": "HTML, PDF, and chart are generated deterministically",
+      "failure_policy": "rendering error blocks delivery",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\metrics-chart.png": "18ba1d55f4ef3875b51c1d458243351a782e38ccc19d637b75fdb0a53e3ccb68",
+        "output\\runs\\final-aurora\\brief.html": "5c3af7a318494a8e24d81b162e4fbdcf0a1add74c73f73ea14d8ea3cd666ae62",
+        "output\\runs\\final-aurora\\brief.pdf": "01166ff57cf9a8bc74dbb63491bed6347f7f74d9897630e4ae464a285e36fea2"
+      },
+      "completed_at": "2026-12-17T08:01:14Z",
+      "status": "accepted"
+    },
+    {
+      "sequence": 7,
+      "stage": "verify_delivery",
+      "producer": "Orchestrator",
+      "consumer": "Human Owner",
+      "acceptance_gate": "artifact checks, critic verdict, and manifest hashes pass",
+      "failure_policy": "set awaiting_approval or block without public release",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\delivery-manifest.json": "787bb659c4f08bd89904d066fef56dbbe9c5db320a970e6966fc2da7e3079f60"
+      },
+      "completed_at": "2026-12-17T08:01:14Z",
+      "status": "accepted"
+    },
+    {
+      "sequence": 8,
+      "stage": "human_approval",
+      "producer": "Human Owner",
+      "consumer": "Orchestrator",
+      "acceptance_gate": "explicit approval or documented change request",
+      "failure_policy": "remain unapproved and require revision when rejected",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\audit\\approval.json": "95ad523fb1a00618c509baff72cff0fec141a9db67b58a3ca7142f384ca848e0"
+      },
+      "completed_at": "2026-12-17T08:01:14Z",
+      "status": "accepted"
+    },
+    {
+      "sequence": 9,
+      "stage": "finalize_delivery",
+      "producer": "Orchestrator",
+      "consumer": "Customer",
+      "acceptance_gate": "approved artifacts, hashes, and release manifest are complete",
+      "failure_policy": "keep release locked",
+      "artifact_hashes": {
+        "output\\runs\\final-aurora\\delivery-manifest.json": "787bb659c4f08bd89904d066fef56dbbe9c5db320a970e6966fc2da7e3079f60"
+      },
+      "completed_at": "2026-12-17T08:01:14Z",
+      "status": "accepted"
+    }
+  ]
+}

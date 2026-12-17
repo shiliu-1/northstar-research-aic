@@ -16,7 +16,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from northstar.models import WorkflowRequest
 from northstar.evolution import propose
-from northstar.workflow import Workflow, approve_run, create_run_id
+from northstar.workflow import (
+    Workflow,
+    approve_run,
+    create_run_id,
+    request_changes as record_change_request,
+    resume_after_changes,
+)
 
 
 RUNS: dict[str, dict] = {}
@@ -36,6 +42,7 @@ STAGE_SPEC = [
 STATUS_LABELS = {
     "running": "工作流运行中",
     "awaiting_approval": "技术检查完成，等待人工审批",
+    "changes_requested": "Human Owner 已退回修改，等待按意见重新送审",
     "delivered": "已获人工批准并交付",
     "interrupted": "运行已中断，可从检查点恢复",
     "blocked": "交付已被质量门阻断",
@@ -95,6 +102,9 @@ def build_status_payload(run_id: str) -> dict:
     review = _read_json(run_root / "audit" / "review.json")
     manifest = _read_json(run_root / "delivery-manifest.json")
     approval = _read_json(run_root / "audit" / "approval.json")
+    rejection = _read_json(run_root / "audit" / "rejection.json")
+    team_contract = _read_json(run_root / "audit" / "team-contract.json")
+    handoffs = _read_json(run_root / "audit" / "handoff-ledger.json")
 
     stages = []
     for stage_id, label, detail in STAGE_SPEC:
@@ -186,6 +196,7 @@ def build_status_payload(run_id: str) -> dict:
     message = {
         "running": "系统正在执行当前阶段，进度会自动更新。",
         "awaiting_approval": "报告、图表和审计记录已经通过技术检查。请先审阅，再由 Human Owner 明确批准。",
+        "changes_requested": "Human Owner 已退回报告，修改意见已封存；系统需要重新生成、审查和验收后才能再次送审。",
         "delivered": "Human Owner 已批准，最终 HTML、PDF 和审计清单已解锁。",
         "interrupted": "上次运行保留了已验证的中间结果，可以从检查点继续。",
         "blocked": last_event.get("details", {}).get(
@@ -212,12 +223,16 @@ def build_status_payload(run_id: str) -> dict:
         "generation_mode": draft.get("generation_mode", ""),
         "model_runtime": model_runtime,
         "repair_rounds": state.get("repair_rounds", 0),
+        "human_change_rounds": state.get("human_change_rounds", 0),
         "critic": {
             "verdict": review.get("verdict", ""),
             "critical_count": review.get("critical_count", 0),
             "findings": review.get("findings", []),
         },
         "approval": approval or None,
+        "rejection": rejection or None,
+        "team_contract": team_contract,
+        "handoff_ledger": handoffs,
         "preview_html": preview_html,
         "links": final_links,
         "last_event": last_event,
@@ -253,6 +268,37 @@ class Handler(BaseHTTPRequestHandler):
                     str(payload.get("approved_by") or "Human Owner"),
                     str(payload.get("notes") or "Approved in the demo interface."),
                 )
+                RUNS[run_id] = result
+                self._send_json(result)
+            except Exception as exc:
+                self._send_json(
+                    {"status": "blocked", "message": str(exc), "run_id": run_id},
+                    HTTPStatus.BAD_REQUEST,
+                )
+            return
+        if self.path.startswith("/api/reject/"):
+            run_id = self.path.rsplit("/", 1)[-1]
+            length = int(self.headers.get("Content-Length", "0"))
+            try:
+                payload = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                result = record_change_request(
+                    ROOT,
+                    run_id,
+                    str(payload.get("rejected_by") or "Human Owner"),
+                    str(payload.get("notes") or ""),
+                )
+                RUNS[run_id] = result
+                self._send_json(result)
+            except Exception as exc:
+                self._send_json(
+                    {"status": "blocked", "message": str(exc), "run_id": run_id},
+                    HTTPStatus.BAD_REQUEST,
+                )
+            return
+        if self.path.startswith("/api/revise/"):
+            run_id = self.path.rsplit("/", 1)[-1]
+            try:
+                result = resume_after_changes(ROOT, run_id)
                 RUNS[run_id] = result
                 self._send_json(result)
             except Exception as exc:
@@ -326,7 +372,8 @@ class Handler(BaseHTTPRequestHandler):
                         or "Assess the supplied financial evidence without market data."
                     ),
                     replay_source_run=str(
-                        payload.get("replay_source_run") or "model-live-demo"
+                        payload.get("replay_source_run")
+                        or "data/recorded_model_transcript.json"
                     ),
                 )
                 result = Workflow(request, ROOT).run()

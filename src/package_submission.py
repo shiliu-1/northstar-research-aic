@@ -105,11 +105,34 @@ def build_archive(project_root: Path, student_id: str, destination: Path) -> dic
         required = {
             f"{project_root.name}/.git/HEAD",
             f"{project_root.name}/README.md",
-            f"{project_root.name}/output/runs/demo-baseline/brief.pdf",
+            f"{project_root.name}/output/runs/final-aurora/brief.pdf",
+            f"{project_root.name}/output/runs/final-aurora/brief.html",
+            f"{project_root.name}/output/runs/final-aurora/audit/handoff-ledger.json",
         }
         missing = sorted(required - names)
         if missing:
             raise RuntimeError(f"Submission archive missing required files: {missing}")
+        forbidden_prefixes = (
+            f"{project_root.name}/docs/notes/",
+            f"{project_root.name}/docs/requirements-traceability.md",
+            f"{project_root.name}/output/evolution/",
+            f"{project_root.name}/output/runs/demo-baseline/",
+            f"{project_root.name}/output/runs/model-live-demo/",
+            f"{project_root.name}/output/runs/replay-demo/",
+            f"{project_root.name}/output/runs/repair-demo/",
+            f"{project_root.name}/output/runs/recovery-demo/",
+            f"{project_root.name}/output/runs/pdf-evidence-demo/",
+        )
+        leaked = sorted(
+            name
+            for name in names
+            if any(name.startswith(prefix) for prefix in forbidden_prefixes)
+        )
+        if leaked:
+            raise RuntimeError(
+                "Submission archive contains draft/demo-only files: "
+                + ", ".join(leaked[:10])
+            )
 
     expected_prefix = f"{student_id}-aic.zip"
     if destination.name != expected_prefix:

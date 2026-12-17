@@ -17,6 +17,7 @@ from .reporting import (
     write_delivery_manifest,
 )
 from .state import StateStore, request_hash, utc_now
+from .team import handoff_payload, team_contract_payload
 
 
 def create_run_id() -> str:
@@ -98,6 +99,7 @@ class Workflow:
                     "Human Owner",
                     [self._relative(approval_path)],
                 )
+                self._sync_handoff_ledger()
                 cursor += 1
                 continue
             try:
@@ -113,6 +115,7 @@ class Workflow:
                     "finalize_delivery": "Orchestrator",
                 }[stage]
                 self.store.checkpoint(stage, actor, artifacts)
+                self._sync_handoff_ledger()
 
                 if stage == "critic_review":
                     review = json.loads((self.audit_dir / "review.json").read_text(encoding="utf-8"))
@@ -150,6 +153,7 @@ class Workflow:
             )
         )
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        self._sync_handoff_ledger()
         return self._result("delivered")
 
     def _run_stage(self, stage: str) -> list[str]:
@@ -169,7 +173,9 @@ class Workflow:
             }
             path = self.audit_dir / "request.json"
             write_json(path, payload)
-            return [self._relative(path)]
+            contract_path = self.audit_dir / "team-contract.json"
+            write_json(contract_path, team_contract_payload())
+            return [self._relative(path), self._relative(contract_path)]
 
         if stage == "collect_evidence":
             evidence = self.evidence_agent.collect(
@@ -370,6 +376,11 @@ class Workflow:
     def _load_artifact(self, name: str) -> dict[str, Any]:
         return json.loads((self.audit_dir / name).read_text(encoding="utf-8"))
 
+    def _sync_handoff_ledger(self) -> None:
+        assert self.store.state is not None
+        path = self.audit_dir / "handoff-ledger.json"
+        write_json(path, handoff_payload(self.store.state))
+
     def _relative(self, path: Path) -> str:
         return str(path.resolve().relative_to(self.state_project_root.resolve()))
 
@@ -399,28 +410,18 @@ class Workflow:
         }
 
 
-def approve_run(
+def _workflow_from_run_state(
     project_root: Path,
     run_id: str,
-    approved_by: str,
-    notes: str = "",
     output_root: Path | None = None,
     state_root: Path | None = None,
-) -> dict[str, Any]:
-    """Record explicit human approval and complete the delivery gate."""
+) -> tuple[dict[str, Any], Workflow]:
     project_root = project_root.resolve()
     state_base = state_root.resolve() if state_root else project_root
     state_path = state_base / ".state" / "runs" / run_id / "state.json"
     if not state_path.is_file():
         raise FileNotFoundError(f"Run state not found: {state_path}")
     state = json.loads(state_path.read_text(encoding="utf-8"))
-    if state.get("status") not in {"awaiting_approval", "running", "delivered"}:
-        raise ValidationBlocked(
-            f"Run cannot be approved from status '{state.get('status')}'."
-        )
-    if not approved_by.strip():
-        raise ValidationBlocked("Human approver name is required.")
-
     request_data = state["request"]
     input_path = Path(request_data["input_path"])
     meta_path = Path(request_data["meta_path"])
@@ -438,7 +439,7 @@ def approve_run(
         provider_mode=request_data.get("provider_mode", "deterministic"),
         repair_demo=bool(request_data.get("repair_demo", False)),
         replay_source_run=request_data.get(
-            "replay_source_run", "model-live-demo"
+            "replay_source_run", "data/recorded_model_transcript.json"
         ),
         task_definition=request_data.get(
             "task_definition",
@@ -452,6 +453,31 @@ def approve_run(
         output_root=output_root,
         state_root=state_base,
     )
+    return state, workflow
+
+
+def approve_run(
+    project_root: Path,
+    run_id: str,
+    approved_by: str,
+    notes: str = "",
+    output_root: Path | None = None,
+    state_root: Path | None = None,
+) -> dict[str, Any]:
+    """Record explicit human approval and complete the delivery gate."""
+    state, workflow = _workflow_from_run_state(
+        project_root,
+        run_id,
+        output_root=output_root,
+        state_root=state_root,
+    )
+    if state.get("status") not in {"awaiting_approval", "running", "delivered"}:
+        raise ValidationBlocked(
+            f"Run cannot be approved from status '{state.get('status')}'."
+        )
+    if not approved_by.strip():
+        raise ValidationBlocked("Human approver name is required.")
+
     approval = {
         "run_id": run_id,
         "approved_by": approved_by.strip(),
@@ -461,4 +487,71 @@ def approve_run(
         "scope": "Research prototype output only; not investment advice.",
     }
     write_json(workflow.audit_dir / "approval.json", approval)
+    return workflow.run(resume=True)
+
+
+def request_changes(
+    project_root: Path,
+    run_id: str,
+    rejected_by: str,
+    notes: str,
+    output_root: Path | None = None,
+    state_root: Path | None = None,
+) -> dict[str, Any]:
+    """Record a Human Owner rejection and reopen the draft stage."""
+    if not rejected_by.strip():
+        raise ValidationBlocked("Human reviewer name is required.")
+    if not notes.strip():
+        raise ValidationBlocked("A concrete change request is required.")
+    state, workflow = _workflow_from_run_state(
+        project_root,
+        run_id,
+        output_root=output_root,
+        state_root=state_root,
+    )
+    if state.get("status") != "awaiting_approval":
+        raise ValidationBlocked(
+            f"Changes cannot be requested from status '{state.get('status')}'."
+        )
+    finding = {
+        "severity": "critical",
+        "code": "human_change_requested",
+        "message": notes.strip(),
+        "evidence": {"source": "Human Owner", "reviewer": rejected_by.strip()},
+    }
+    rejection = {
+        "run_id": run_id,
+        "rejected_by": rejected_by.strip(),
+        "rejected_at": utc_now(),
+        "notes": notes.strip(),
+        "decision": "changes_requested",
+        "return_to_stage": "draft_report",
+        "findings": [finding],
+    }
+    write_json(workflow.audit_dir / "rejection.json", rejection)
+    workflow.store.load()
+    try:
+        workflow.store.request_changes(rejected_by.strip(), notes.strip(), [finding])
+    except ValueError as error:
+        raise ValidationBlocked(str(error)) from error
+    return workflow._result("changes_requested")
+
+
+def resume_after_changes(
+    project_root: Path,
+    run_id: str,
+    output_root: Path | None = None,
+    state_root: Path | None = None,
+) -> dict[str, Any]:
+    """Re-run report, critic, render, and verification after a change request."""
+    state, workflow = _workflow_from_run_state(
+        project_root,
+        run_id,
+        output_root=output_root,
+        state_root=state_root,
+    )
+    if state.get("status") != "changes_requested":
+        raise ValidationBlocked(
+            f"Run cannot be revised from status '{state.get('status')}'."
+        )
     return workflow.run(resume=True)

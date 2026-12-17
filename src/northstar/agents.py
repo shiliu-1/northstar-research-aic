@@ -172,9 +172,15 @@ class ReportAgent:
             ),
         ]
         if repair_findings:
+            findings_summary = "; ".join(
+                str(item.get("message", "")).strip()
+                for item in repair_findings
+                if str(item.get("message", "")).strip()
+            )[:320]
             fallback_paragraphs.append(
-                "The draft was revised after critic review. Resolved findings are listed in "
-                "the audit review record."
+                "The draft was revised after review. Changes addressed: "
+                f"{findings_summary or 'resolved review findings'} "
+                "The full revision trail is retained in the audit record."
             )
         if simulate_critic_failure and not repair_findings:
             fallback_paragraphs[0] = (

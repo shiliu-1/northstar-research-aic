@@ -1,81 +1,212 @@
 # Northstar Research
 
-Northstar Research is a working prototype of an AI-native research company.
-Its product, **Evidence Brief**, turns structured financial data or a source-table
-PDF into an auditable investment-research brief with deterministic calculations,
-row-level source citations, independent Agent review, durable state, a human
-approval gate, and reproducible HTML/PDF outputs.
+Northstar Research is a working prototype of an AI-native financial research
+company. Its product, **Evidence Brief**, turns supplied structured financial
+evidence into an auditable earnings brief through a recoverable multi-agent
+workflow, deterministic financial controls, independent criticism, and a Human
+Owner release gate.
 
-This is a classroom prototype. It does not provide investment advice and does
-not make capital-allocation decisions.
+This is a classroom prototype. It does not provide investment advice, a
+valuation, a price target, or a trading recommendation.
 
 ## Student
 
 - Name: ws
 - Course: AI Coding in Finance, Fall 2026
 
-## Customer and product
+## Company, customer, and product
 
-The customer is an investment analyst or small research team that needs a fast
-first-pass earnings brief whose claims remain traceable. The analyst selects a
-CSV or source-table PDF; the workflow extracts evidence, computes metrics,
-writes a report, runs an independent critic, waits for human approval, and then
-releases HTML and PDF.
+Northstar Research serves an investment analyst or small research team that
+needs a fast first-pass earnings brief whose claims remain traceable to source
+rows. The customer supplies a company, ticker, structured financial evidence,
+metadata, and a task contract.
 
-See [docs/company-product-brief.md](docs/company-product-brief.md) and
-[docs/architecture.md](docs/architecture.md).
-The complete final-project and TA-QA checklist is mapped to concrete files in
-[docs/requirements-traceability.md](docs/requirements-traceability.md).
+The product returns:
 
-For FinalProject requirement 2, start with
-[docs/agent-team-design.md](docs/agent-team-design.md) and the dedicated
-annotated diagram
-[docs/team-workflow-annotated.png](docs/team-workflow-annotated.png).
+- an institutional-style HTML research brief;
+- a matching PDF brief;
+- a reproducible metrics chart;
+- checked calculations and row-level source citations;
+- an independent Critic review;
+- a complete run, handoff, model-runtime, approval, and artifact-hash audit.
 
-## Viewing the diagrams
+Quality is judged by traceability, numerical integrity, independent review,
+reproducibility, recovery from interruption, and explicit human approval.
+Detailed product scope is in
+[docs/company-product-brief.md](docs/company-product-brief.md).
 
-`docs/architecture.md` and `docs/agent-team-design.md` embed the PNG bytes
-directly in each Markdown file, so no relative image lookup is required.
-For the most reliable display, double-click [docs/diagrams.html](docs/diagrams.html)
-or open the PNG/SVG files directly. Every diagram Markdown file also includes
-a Mermaid text fallback.
-
-## Core workflow
+## Architecture and long-running workflow
 
 ```text
-Evidence -> Python gates -> Analysis -> Report Agent -> Critic Agent
-         -> ready for approval -> Human approval -> final delivery
+Human Owner task contract
+  -> Orchestrator compiles role/stage contracts and durable state
+  -> Evidence Agent: CSV / text PDF / scanned-PDF OCR with provenance
+  -> Gate 1: Python schema, period, accounting, and source checks
+  -> Analysis Agent: deterministic metrics and accounting identities
+  -> Report Agent: bounded six-part narrative using checked evidence
+  -> Critic Agent: independent semantic and numeric review
+       -> repair request, maximum two rounds, or block delivery
+  -> Renderer Agent: HTML, PDF, chart, and manifest
+  -> Verification Gate: artifacts, hashes, critic, and state checks
+  -> awaiting_approval
+       -> approve: finalize_delivery -> delivered
+       -> reject: changes_requested -> revise -> full re-review
+  -> customer feedback -> Evo candidate -> tests -> human adopt/rollback
 ```
 
-Every completed stage is checkpointed with artifact hashes. A resumed run
-validates those hashes before retaining prior work.
+The nine workflow stages are implemented in `src/northstar/workflow.py`.
+Every stage emits a checkpoint with artifact hashes. A resumed run validates
+those hashes and continues from the first incomplete stage.
 
-## Quick start
+### Agent team and separation of duties
 
-Use Python 3.12 for the most reproducible setup.
+| Role | Primary capability | Authority boundary |
+|---|---|---|
+| Human Owner | Defines scope, reviews evidence, approves or rejects | Only actor that can release final delivery |
+| Orchestrator | Stage routing, budgets, checkpoints, recovery, handoff ledger | Cannot change financial facts or approve |
+| Evidence Agent | CSV/PDF parsing, OCR fallback, normalization, provenance | Cannot calculate conclusions or draft prose |
+| Analysis Agent | Python financial calculations and accounting checks | Can only operate on evidence that passed Gate 1 |
+| Report Agent | Bounded narrative generation using a model, replay, or template | Cannot alter metrics, evidence, or approval state |
+| Critic Agent | Independent adversarial review with numeric tolerance checks | Can block or request repair; cannot rewrite the draft |
+| Renderer Agent | Deterministic HTML, PDF, and chart generation | Cannot alter facts, citations, or critic verdict |
+| Verification Gate | Artifact, hash, critic, and release-prerequisite checks | Can block or await approval; cannot create approval |
+
+The runtime role matrix is defined in `src/northstar/team.py`. Each run writes
+`audit/team-contract.json` with every role's inputs, outputs, tools, skills,
+knowledge sources, permissions, decision scope, and failure policy. The
+Orchestrator also writes `audit/handoff-ledger.json` so every stage-to-stage
+handoff records producer, consumer, acceptance gate, artifact hashes, and time.
+
+The complete requirement-oriented explanation and annotated diagram are in
+[docs/agent-team-design.md](docs/agent-team-design.md) and
+[docs/architecture.md](docs/architecture.md).
+
+### Agent decisions versus deterministic controls
+
+Models propose language and criticism only. Python owns:
+
+- schema and numeric validation;
+- period order, accounting identities, and metric calculations;
+- stage order, repair limits, checkpoint hashes, and recovery eligibility;
+- independent Critic numeric checks;
+- PDF/HTML/chart verification;
+- the `awaiting_approval` to `delivered` transition;
+- the `changes_requested` return loop and final release manifest.
+
+Primary calculation code is in `src/northstar/checks.py`. Evidence parsing is
+in `src/northstar/pdf_extraction.py`; optional OCR is in
+`src/northstar/ocr.py`.
+
+## Input support and OCR
+
+Evidence Brief accepts:
+
+- structured CSV with explicit row-level `source_id` values;
+- text-based PDF tables with canonical or common aliased financial headers;
+- line-based text PDF tables used as a deterministic fallback;
+- image-only scanned PDFs through the optional OCR adapter.
+
+The OCR path renders pages with PyMuPDF, recognizes text with RapidOCR, groups
+tokens into rows, maps recognized headers to canonical columns, and records
+page, row, confidence, and bounding-box provenance. A recognized table whose
+mean confidence is below `0.70` is blocked for a clearer scan or Human Owner
+review rather than silently accepted.
+
+OCR dependencies are optional and are not required for the default offline
+mode:
+
+```bash
+python -m pip install -r requirements-ocr.txt
+```
+
+The adapter boundary is intentionally isolated so a PaddleOCR
+PP-StructureV3 or enterprise layout provider can be added without changing the
+workflow, gates, or output schema.
+
+## Human approval and return-for-revision
+
+Technical verification can only produce `awaiting_approval`. The workflow cannot
+mark a run `delivered` without an explicit Human Owner approval artifact.
+
+```bash
+python src/approve_run.py \
+  --run-id final-aurora \
+  --approved-by "Human Owner" \
+  --notes "Reviewed evidence, critic findings, and limitations."
+```
+
+The Human Owner can instead return the report for revision with a required
+reason:
+
+```bash
+python src/request_changes.py \
+  --run-id final-aurora \
+  --rejected-by "Human Owner" \
+  --notes "Explain the net cash position and its limits more clearly."
+```
+
+That records `audit/rejection.json`, changes the state to `changes_requested`,
+invalidates the draft and all downstream checkpoints, and equips the Report
+Agent with structured findings. Re-submission runs the full downstream chain
+again:
+
+```bash
+python src/request_changes.py --run-id final-aurora --resume
+```
+
+The report is returned to `awaiting_approval` only after the revised draft
+passes the independent Critic, rendering, and verification gates again.
+
+## Final delivered result
+
+The clean deliverable contains one approved result:
+[`output/runs/final-aurora/`](output/runs/final-aurora/).
+
+- `brief.html` — released HTML research brief
+- `brief.pdf` — released PDF research brief
+- `metrics-chart.png` — reproducible metrics visualization
+- `delivery-manifest.json` — status, approval, model runtime, checks, and hashes
+- `audit/team-contract.json` — executable role contracts for the run
+- `audit/handoff-ledger.json` — nine accepted stage handoffs
+- `audit/request.json`, `evidence.json`, `check-results.json`, `metrics.json`,
+  `draft.json`, `review.json`, and `approval.json`
+
+The recorded model text is replayed from the verified live-model run, so the
+professor can inspect genuine model-written report and critic content without
+requiring an API key. Live DeepSeek and OpenAI-compatible modes remain
+available when the evaluator supplies the corresponding environment variable.
+
+## Installation and quick start
+
+Python 3.12 is recommended.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
+```
 
+Run the deterministic offline workflow:
+
+```bash
 python src/run_workflow.py \
   --company "Aurora Semiconductor" \
   --ticker AURA \
   --input data/raw/sample_aurora.csv \
   --run-id my-demo \
   --provider deterministic
+```
 
+Approve only after reviewing the generated preview and audit:
+
+```bash
 python src/approve_run.py \
   --run-id my-demo \
   --approved-by "Your Name" \
-  --notes "Approved after checks and review."
+  --notes "Approved after evidence and critic review."
 ```
 
-The first command stops at `awaiting_approval`; it does not mark the product as
-delivered until the human approval command succeeds.
-
-Generated results are written under `output/runs/<run-id>/`.
+Generated results are written to `output/runs/<run-id>/`.
 
 ## Demonstration interface
 
@@ -84,211 +215,112 @@ python src/demo_server.py
 ```
 
 Open <http://127.0.0.1:8765>. The standalone page is
-[`frontend/index.html`](frontend/index.html).
+`frontend/index.html`.
 
-The interface supports:
+The interface provides:
 
-- CSV or PDF evidence input
-- deterministic offline mode, DeepSeek API, or OpenAI-compatible provider
-- recorded-model replay for reproducible review without credentials
-- an explicit task contract stating evidence scope and prohibited actions
-- readable Agent progress, checked metrics, Critic results, and approval state
-- an intentional critic-failure/repair demonstration
-- the human approval button
-- customer feedback submission for the Evo stage
-- HTML/PDF/audit-download links
+- explicit task-contract and evidence-scope inputs;
+- CSV, text-PDF, and optional OCR-backed input selection;
+- readable nine-stage progress and agent-role contracts;
+- deterministic metric cards and released-report preview;
+- independent Critic findings and model-runtime evidence;
+- Human Owner approve, reject, and return-for-revision actions;
+- artifact downloads and an Evo feedback-to-candidate loop.
 
-Raw JSON is never printed into the page. Technical details remain available in
-the downloaded audit files.
+Raw JSON is not printed into the page; technical details remain in audit files.
 
 ## Model providers
 
 ### Deterministic
 
-No credential is required. Agent roles still use separate prompts and
-contexts, while Python remains authoritative.
+No credential is required. Report and Critic still use separate prompts and
+contexts while Python checks remain authoritative.
 
 ### DeepSeek API
 
-Set `DEEPSEEK_API_KEY` locally, then choose `--provider deepseek-api`:
+Set `DEEPSEEK_API_KEY` only in the local environment, never in Git:
 
 ```bash
-export DEEPSEEK_API_KEY="<set locally; never commit>"
-
-python src/run_workflow.py \
-  --company "Aurora Semiconductor" \
-  --ticker AURA \
-  --input data/raw/sample_aurora.csv \
-  --run-id model-live-demo \
-  --provider deepseek-api
+export DEEPSEEK_API_KEY="<set locally>"
+python src/run_workflow.py --provider deepseek-api --run-id deepseek-run
 ```
 
-The provider reads only the standard environment variable. No home directory,
-Codex credential, Kimi credential, or other personal folder is accessed. A
-missing key safely falls back to deterministic mode with an explicit warning.
+### OpenAI-compatible API
 
-### Recorded model replay
-
-`--provider replay --replay-run model-live-demo` replays the model's recorded
-Report and Critic responses. It needs no API key and produces the same narrative
-while still running every deterministic gate, citation check, approval step, and
-renderer.
-
-### OpenAI-compatible
-
-Set `OPENAI_API_KEY`, `OPENAI_BASE_URL`, and `OPENAI_MODEL` locally, then use
+Set `OPENAI_API_KEY`, optionally `OPENAI_BASE_URL`, and pass
 `--provider openai-compatible`.
 
-Every model call records provider, model, status, prompt hash, response hash,
-finish reason, and usage metadata in the manifest. A live-model failure is
-visible and falls back to the deterministic narrative rather than pretending
-that the call succeeded.
+### Replay
 
-The report contains a task contract, six-part interpretation, a detailed
-fiscal-year performance table, cash-flow and leverage table, formulas,
-Agent-runtime evidence, critic status, limitations, and the human approval
-badge. Critic numeric checks compare values with tolerances rather than requiring
-identical number formatting.
-
-## Portability
-
-- Default mode requires no network, API key, or personal directory.
-- All recorded input, output, and state paths are project-relative.
-- `src/demo_server.py` automatically selects the next free local port.
-- `python src/demo_server.py` opens the correct localhost URL in the browser.
-- Generated states, reports, and manifests never embed the author's home path.
-
-## Human approval gate
-
-Technical verification creates a manifest with status `awaiting_approval`.
-`src/approve_run.py` writes the human decision, approver, timestamp, scope, and
-notes before the final status becomes `delivered`.
-
-## Recovery demonstration
-
-```bash
-python src/run_workflow.py \
-  --company "Aurora Semiconductor" \
-  --ticker AURA \
-  --input data/raw/sample_aurora.csv \
-  --run-id recovery-demo \
-  --fail-after collect_evidence
-
-python src/run_workflow.py \
-  --company "Aurora Semiconductor" \
-  --ticker AURA \
-  --input data/raw/sample_aurora.csv \
-  --run-id recovery-demo \
-  --resume
-
-python src/approve_run.py \
-  --run-id recovery-demo \
-  --approved-by "Your Name"
-```
-
-## Critic repair demonstration
-
-```bash
-python src/run_workflow.py \
-  --company "Aurora Semiconductor" \
-  --ticker AURA \
-  --input data/raw/sample_aurora.csv \
-  --run-id repair-demo \
-  --repair-demo
-```
-
-The first draft intentionally omits required evidence. The Critic blocks it,
-the Report Agent repairs the narrative, and a second review must pass.
-
-## PDF evidence input
-
-```bash
-python src/run_workflow.py \
-  --company "Aurora Semiconductor" \
-  --ticker AURA \
-  --input data/raw/sample_aurora_source.pdf \
-  --metadata data/raw/sample_aurora_meta.json \
-  --run-id pdf-evidence-demo
-```
-
-`pdfplumber` extracts canonical financial tables and common aliases such as
-`Revenue / Net sales`, `Operating income / Income from operations`, and
-`Capex / Capital expenditures`. Extracted rows retain source IDs, and fallback
-page/table/row provenance is generated when an input table lacks a source
-column. Image-only scans and arbitrary visual layouts are rejected with a clear
-message rather than guessed.
-
-## Evo feedback loop
-
-```bash
-python src/propose_evolution.py propose \
-  --run-id model-live-demo \
-  --feedback "Describe one concrete customer-visible issue."
-
-python src/propose_evolution.py evaluate \
-  --proposal-id <proposal-id>
-
-python src/propose_evolution.py adopt \
-  --proposal-id <proposal-id> \
-  --approved-by "Your Name"
-```
-
-The evaluated proposal, full test log, adoption record, and rollback statement
-are retained under `output/evolution/`.
-
-## Main files
-
-```text
-AGENTS.md                            Project conventions
-data/raw/sample_aurora.csv           Synthetic financial CSV
-data/raw/sample_aurora_source.pdf    Source-table PDF demonstration
-src/northstar/workflow.py            Orchestrator, recovery, approval gate
-src/northstar/agents.py              Evidence, Analysis, Report, Critic roles
-src/northstar/checks.py              Deterministic validation and metrics
-src/northstar/pdf_extraction.py      PDF table extraction
-src/northstar/evolution.py           Candidate/test/adopt/rollback process
-src/northstar/reporting.py           Charts, HTML, PDF, runtime evidence
-src/demo_server.py                   Local API and frontend server
-frontend/index.html                  Visible browser control panel
-skills/earnings-brief/               Reusable earnings-brief playbook
-prompts/                             Role-specific prompts
-tests/                               Unit, recovery, repair, PDF, and Evo tests
-output/runs/                         Deliverables and audit records
-```
+Replay uses the verified live-model Report and Critic text stored in
+`data/recorded_model_transcript.json`. It requires no credential while
+retaining every deterministic gate and approval step.
 
 ## Verification
+
+Run the complete suite:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Package the submission
+The suite covers:
 
-```bash
-python src/package_submission.py \
-  --student-id <student-id> \
-  --output ../<student-id>-aic.zip
+- evidence validation and rejection of invalid accounting identities;
+- deterministic calculations and metric reconciliation;
+- text-PDF header aliases and scanned-PDF OCR provenance;
+- end-to-end delivery and explicit Human Owner approval;
+- interruption, hash-validated checkpoint recovery, and resume;
+- Critic failure, bounded repair, and re-review;
+- Human Owner change requests and full downstream re-verification;
+- replay-provider reproducibility;
+- Evo feedback, fixed evaluation, adoption, and rollback;
+- portability without personal credential or home-directory dependencies;
+- inline diagram integrity and standalone output checks.
+
+GitHub Actions runs the same verification workflow from
+`.github/workflows/tests.yml` on every push and pull request.
+
+## Project structure
+
+The repository follows the course `newproj` scaffold:
+
+```text
+northstar-research/
+├── .github/workflows/       # automated verification
+├── data/                    # raw inputs and metadata
+├── docs/                    # product, architecture, and team design
+├── frontend/                # task-centered demonstration interface
+├── output/runs/final-aurora # the single final approved result
+├── prompts/                 # Report and Critic role prompts
+├── skills/                  # earnings-brief skill
+├── src/                     # Python implementation (the code folder)
+├── tests/                   # automated engineering verification
+├── AGENTS.md                # project conventions
+├── requirements.txt         # core runtime
+├── requirements-ocr.txt     # optional OCR runtime
+└── README.md
 ```
 
-The packaging helper includes `.git/`, `.state/`, `.logs/`, generated results,
-tests, prompts, and documentation while excluding caches, temporary files,
-virtual environments, and credentials.
+`src/` is the code directory used by the `newproj` skill; the TA's informal
+"code folder" description maps to this directory.
 
 ## Repository
 
-GitHub: <https://github.com/shiliu-1/northstar-research-aic>
+Public privacy-sanitized mirror:
+<https://github.com/shiliu-1/northstar-research-aic>
 
-The submission ZIP also contains the complete local `.git/` history, so a
-reviewer can inspect every commit even without network access. Publishing and
-credential-handling notes are in
-[docs/github-publishing.md](docs/github-publishing.md).
+The public mirror uses the alias `ws` and the GitHub account
+`shiliu-1`'s dedicated noreply address. The submission ZIP includes the
+complete local `.git/` history and the student identity required for grading.
 
-## Limitations
+## Scope and limitations
 
-- The bundled dataset is synthetic and explicitly labeled.
-- Model output is non-deterministic; Python calculations and critic gates remain authoritative.
-- The prototype is not a production trading, valuation, credit, or investment-advice system.
-- Human approval is enforced for delivery, but the prototype does not provide production identity or signature infrastructure.
-
-Production identity, tenant isolation, and hosting boundaries are documented in
-[docs/notes/production-boundaries.md](docs/notes/production-boundaries.md).
+- The bundled data is synthetic and explicitly labeled.
+- The system does not fetch market prices or peer data.
+- Live model prose is non-deterministic; replay and deterministic modes make
+  output review reproducible.
+- OCR is included for structured scanned tables; arbitrary visual layouts or
+  low-confidence scans are blocked instead of guessed.
+- Production authentication, tenant isolation, e-signatures, and external
+  distribution controls are outside the prototype scope.

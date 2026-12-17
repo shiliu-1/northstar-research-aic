@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -108,6 +109,14 @@ def _text_table_fallback(
     page: Any, page_number: int
 ) -> list[dict[str, str]] | None:
     lines = [line.strip() for line in (page.extract_text() or "").splitlines() if line.strip()]
+    return _rows_from_lines(lines, page_number, f"PDF-P{page_number}-TEXT")
+
+
+def _rows_from_lines(
+    lines: list[str],
+    page_number: int,
+    source_prefix: str,
+) -> list[dict[str, str]] | None:
     for header_index, line in enumerate(lines[:-1]):
         matches = _match_header_text(line)
         columns = [column for _, column in matches]
@@ -132,7 +141,7 @@ def _text_table_fallback(
             }
             row.setdefault(
                 "source_id",
-                f"PDF-P{page_number}-TEXT-R{row_number}",
+                f"{source_prefix}-R{row_number}",
             )
             rows.append(row)
         if rows:
@@ -147,6 +156,7 @@ def extract_pdf_rows(pdf_path: Path) -> dict[str, Any]:
 
     extraction_log: list[dict[str, Any]] = []
     with pdfplumber.open(pdf_path) as document:
+        pages_inspected = len(document.pages)
         for page_number, page in enumerate(document.pages, start=1):
             for table_index, table in enumerate(_page_tables(page), start=1):
                 if not table or len(table) < 2:
@@ -197,7 +207,7 @@ def extract_pdf_rows(pdf_path: Path) -> dict[str, Any]:
                 return {
                     "rows": rows,
                     "extraction_log": extraction_log,
-                    "pages_inspected": len(document.pages),
+                    "pages_inspected": pages_inspected,
                 }
 
         for page_number, page in enumerate(document.pages, start=1):
@@ -215,10 +225,68 @@ def extract_pdf_rows(pdf_path: Path) -> dict[str, Any]:
                 return {
                     "rows": fallback_rows,
                     "extraction_log": extraction_log,
-                    "pages_inspected": len(document.pages),
+                    "pages_inspected": pages_inspected,
                 }
 
+    ocr_error = ""
+    try:
+        from .ocr import OCRUnavailable, extract_ocr_pages
+
+        for page in extract_ocr_pages(pdf_path):
+            lines = [line.text for line in page.lines]
+            ocr_rows = _rows_from_lines(
+                lines,
+                page.page_number,
+                f"PDF-OCR-P{page.page_number}",
+            )
+            if not ocr_rows:
+                continue
+            confidence = (
+                sum(line.confidence for line in page.lines) / len(page.lines)
+                if page.lines
+                else 0.0
+            )
+            minimum = float(os.getenv("NORTHSTAR_OCR_MIN_CONFIDENCE", "0.70"))
+            if confidence < minimum:
+                raise ValidationBlocked(
+                    f"OCR table found on page {page.page_number}, but mean confidence "
+                    f"{confidence:.2f} is below the review threshold {minimum:.2f}. "
+                    "Provide a clearer scan or require Human Owner review."
+                )
+            extraction_log.append(
+                {
+                    "page": page.page_number,
+                    "table": 0,
+                    "rows": len(ocr_rows),
+                    "source": pdf_path.name,
+                    "mode": "ocr_line_reconstruction",
+                    "engine": page.engine,
+                    "mean_confidence": round(confidence, 4),
+                    "provenance": "page, OCR row, confidence, and bounding boxes",
+                }
+            )
+            return {
+                "rows": ocr_rows,
+                "extraction_log": extraction_log,
+                "pages_inspected": pages_inspected,
+                "ocr_evidence": {
+                    "engine": page.engine,
+                    "page": page.page_number,
+                    "mean_confidence": round(confidence, 4),
+                    "lines": [
+                        {
+                            "text": line.text,
+                            "confidence": round(line.confidence, 4),
+                            "bbox": list(line.bbox),
+                        }
+                        for line in page.lines
+                    ],
+                },
+            }
+    except OCRUnavailable as error:
+        ocr_error = f" OCR adapter unavailable: {error}"
+
     raise ValidationBlocked(
-        "No text-based financial table with recognized period and metric headers was "
-        "found. Image-only or arbitrary-layout PDFs require an OCR/template adapter."
+        "No financial table with recognized period and metric headers was found "
+        "after text and OCR extraction." + ocr_error
     )

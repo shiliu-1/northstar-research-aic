@@ -1,0 +1,25 @@
+{
+  "role": "Critic Agent",
+  "provider": "replay:recorded-live-model",
+  "model": "deepseek-flash",
+  "provider_warning": null,
+  "model_audit": {
+    "role": "Critic Agent",
+    "timestamp": "2026-12-17T08:01:13+00:00",
+    "provider": "replay:recorded-live-model",
+    "model": "deepseek-flash",
+    "status": "ok",
+    "warning": null,
+    "request_id": null,
+    "prompt_sha256": "ccf97697b0ff81182a2dd59fe1b4eebda01a3d89c49fc9251256a6c5aa445b7f",
+    "response_sha256": "8d54efea2aee14c0562801a07d16918272111f3de24c90325234b1c100d0c225",
+    "metadata": {
+      "recorded_from": "data/recorded_model_transcript.json"
+    }
+  },
+  "model_commentary": "{\"findings\":[]}",
+  "model_findings": [],
+  "findings": [],
+  "critical_count": 0,
+  "verdict": "pass"
+}

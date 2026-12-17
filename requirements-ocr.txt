@@ -1,0 +1,3 @@
+# Optional OCR runtime for image-only PDF evidence.
+pymupdf>=1.24,<2
+rapidocr-onnxruntime>=1.4,<2

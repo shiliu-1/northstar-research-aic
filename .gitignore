@@ -23,7 +23,6 @@ venv/
 *.fls
 *.lof
 *.log
-!output/evolution/*/evaluation.log
 *.lot
 *.nav
 *.out
@@ -46,3 +45,6 @@ Thumbs.db
 .*
 !.gitignore
 !.env.example
+!/.github/
+!/.github/workflows/
+!/.github/workflows/*.yml

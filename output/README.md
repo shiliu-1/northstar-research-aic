@@ -1,22 +1,18 @@
-# Generated Outputs
+# Final Output
 
-Important demonstration runs:
+The delivered classroom result is in `runs/final-aurora/`:
 
-- `runs/demo-baseline/` - deterministic CSV baseline with human approval
-- `runs/model-live-demo/` - live DeepSeek Report and Critic Agents
-- `runs/replay-demo/` - credential-free, paragraph-identical model replay
-- `runs/recovery-demo/` - interrupted and resumed workflow
-- `runs/repair-demo/` - critic failure and repaired second draft
-- `runs/pdf-evidence-demo/` - PDF source-table extraction
-- `evolution/` - feedback candidate, test log, adoption, and rollback record
+- `brief.html` — final approved HTML research brief
+- `brief.pdf` — final approved PDF research brief
+- `metrics-chart.png` — deterministic metrics chart
+- `delivery-manifest.json` — approval, runtime, checks, and artifact hashes
+- `audit/request.json` — task contract and input references
+- `audit/team-contract.json` — runtime role inputs, outputs, tools, permissions
+- `audit/evidence.json` and `audit/check-results.json` — normalized evidence
+- `audit/metrics.json` — authoritative deterministic calculations
+- `audit/draft.json` — bounded report narrative and model audit
+- `audit/review.json` — independent Critic findings
+- `audit/handoff-ledger.json` — accepted stage-to-stage handoffs
+- `audit/approval.json` — explicit Human Owner release decision
 
-Each run includes:
-
-- `brief.html`
-- `brief.pdf`
-- `metrics-chart.png`
-- `delivery-manifest.json`
-- `audit/` evidence, checks, metrics, draft, critic, runtime, and approval records
-
-The generated research is based on synthetic demonstration data and is not
-investment advice.
+The output uses synthetic demonstration data and is not investment advice.

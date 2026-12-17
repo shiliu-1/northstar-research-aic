@@ -32,7 +32,7 @@ def main() -> int:
         default="deterministic",
     )
     parser.add_argument("--repair-demo", action="store_true")
-    parser.add_argument("--replay-run", default="model-live-demo")
+    parser.add_argument("--replay-run", default="data/recorded_model_transcript.json")
     parser.add_argument(
         "--task",
         default=(

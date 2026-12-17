@@ -84,8 +84,8 @@ def make_workflow() -> None:
     )
 
     box(draw, (50, 145, 350, 260), "Human Owner", ["Need + scope", "Final approval"], HUMAN, "#2f855a")
-    box(draw, (420, 145, 760, 260), "Orchestrator", ["State + routing", "Checks + retries"], CONTROL, "#b7791f")
-    box(draw, (830, 145, 1130, 260), "Evidence Agent", ["CSV / PDF", "Source IDs"], AGENT)
+    box(draw, (420, 145, 760, 280), "Orchestrator", ["Role + stage contracts", "Handoff ledger", "Checks + retries"], CONTROL, "#b7791f")
+    box(draw, (830, 145, 1130, 260), "Evidence Agent", ["CSV / PDF / OCR", "Confidence + Source IDs"], AGENT)
     box(draw, (1200, 145, 1540, 260), "Gate 1", ["Schema + periods", "Sources + identities"], CONTROL, "#b7791f")
     box(draw, (830, 325, 1130, 440), "Analysis Agent", ["Python metrics", "Checked values"], AGENT)
     box(draw, (1200, 325, 1540, 440), "Gate 2", ["Recompute", "Metric evidence"], CONTROL, "#b7791f")
@@ -94,7 +94,7 @@ def make_workflow() -> None:
     box(draw, (1200, 700, 1540, 805), "Repair Loop", ["Max 2 rounds", "Critical findings"], OUTPUT, "#6b46a1")
     box(draw, (830, 700, 1130, 815), "Renderer", ["HTML + PDF", "Chart + manifest"], AGENT)
     box(draw, (420, 700, 760, 815), "Verification Gate", ["PDF + hashes", "Critic + state"], CONTROL, "#b7791f")
-    box(draw, (420, 505, 760, 620), "Human Approval", ["awaiting_approval", "approve -> delivered"], HUMAN, "#2f855a")
+    box(draw, (420, 505, 760, 635), "Human Approval", ["awaiting_approval", "approve -> delivered", "reject -> full recheck"], HUMAN, "#2f855a")
     box(draw, (50, 700, 350, 815), "Product Outputs", ["HTML / PDF", "Audit + approval"], OUTPUT, "#6b46a1")
 
     arrow(draw, [(350, 200), (420, 200)])
@@ -108,6 +108,7 @@ def make_workflow() -> None:
     arrow(draw, [(1200, 750), (1130, 750)], "#c53030")
     arrow(draw, [(980, 700), (760, 750)])
     arrow(draw, [(590, 700), (590, 620)])
+    arrow(draw, [(760, 555), (830, 555)], "#c53030")
     arrow(draw, [(420, 560), (350, 750)])
     arrow(draw, [(200, 700), (200, 260)], "#2f855a")
 
@@ -141,7 +142,7 @@ def make_team_diagram() -> None:
         draw.text((rect[0] + 20, rect[1] + 18), title, fill=MUTED, font=font(17, True))
 
     box(draw, (65, 170, 300, 265), "Human Owner", ["Inputs: need + limits", "Output: approval"], HUMAN, "#2f855a")
-    box(draw, (390, 170, 740, 265), "Orchestrator + State", ["Input: request", "Rules: stages, retry, resume"], CONTROL, "#b7791f")
+    box(draw, (390, 170, 740, 265), "Orchestrator + State", ["Role/stage contracts", "Handoff ledger + resume"], CONTROL, "#b7791f")
     box(draw, (850, 170, 1215, 265), "Gate 1: Evidence", ["Input: raw files", "Code: checks.py"], CONTROL, "#b7791f")
     box(draw, (1270, 170, 1535, 265), "Audit Store", ["State + hashes", "Request + approval"], OUTPUT, "#6b46a1")
     box(draw, (65, 355, 365, 470), "Evidence Agent", ["In: CSV/PDF + metadata", "Out: rows + source IDs"], AGENT)
@@ -151,7 +152,7 @@ def make_team_diagram() -> None:
     box(draw, (65, 720, 320, 835), "Report Agent", ["In: evidence + metrics", "Out: 6-paragraph draft"], AGENT)
     box(draw, (380, 720, 650, 835), "Critic Agent", ["Independent model", "Tolerance checks"], AGENT)
     box(draw, (700, 720, 800, 835), "Repair", ["max 2"], OUTPUT, "#6b46a1")
-    box(draw, (850, 335, 1215, 470), "Product Acceptance Gate", ["1. Python + Critic + artifact checks", "2. awaiting_approval", "3. Human approves -> delivered"], CONTROL, "#b7791f")
+    box(draw, (850, 335, 1215, 470), "Product Acceptance Gate", ["1. Artifacts + Critic + hashes", "2. awaiting_approval", "3. Approve or return to draft"], CONTROL, "#b7791f")
     box(draw, (1270, 335, 1535, 470), "Human Approval", ["approval.json", "approver + timestamp"], HUMAN, "#2f855a")
     box(draw, (850, 525, 1215, 650), "Product Outputs", ["HTML + PDF + chart", "Manifest + audit files"], OUTPUT, "#6b46a1")
     box(draw, (1270, 525, 1535, 650), "Model Evidence", ["Provider + model", "Prompt/response hashes"], AGENT)

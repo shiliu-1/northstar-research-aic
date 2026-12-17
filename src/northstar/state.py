@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -37,7 +38,7 @@ class StateStore:
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self.state = {
-            "schema_version": 1,
+            "schema_version": 2,
             "run_id": self.run_id,
             "status": "running",
             "current_step": STAGES[0],
@@ -47,6 +48,7 @@ class StateStore:
             "updated_at": utc_now(),
             "repair_rounds": 0,
             "repair_findings": [],
+            "human_change_rounds": 0,
             "completed": {},
             "events": [],
         }
@@ -172,6 +174,38 @@ class StateStore:
         )
         self.save()
 
+    def request_changes(
+        self,
+        rejected_by: str,
+        notes: str,
+        findings: list[dict[str, Any]],
+    ) -> None:
+        assert self.state is not None
+        if self.state.get("status") != "awaiting_approval":
+            raise ValueError(
+                "Changes can only be requested from awaiting_approval."
+            )
+        self.state["human_change_rounds"] = (
+            self.state.get("human_change_rounds", 0) + 1
+        )
+        self.state["status"] = "changes_requested"
+        self.state["current_step"] = "draft_report"
+        self.state["repair_rounds"] = 0
+        self.state["repair_findings"] = findings
+        for stage in STAGES[STAGES.index("draft_report") :]:
+            self.state["completed"].pop(stage, None)
+        self.state["updated_at"] = utc_now()
+        self._event(
+            "changes_requested",
+            actor="Human Owner",
+            details={
+                "rejected_by": rejected_by,
+                "notes": notes,
+                "round": self.state["human_change_rounds"],
+            },
+        )
+        self.save()
+
     def clear_repair(self) -> None:
         assert self.state is not None
         self.state["repair_findings"] = []
@@ -194,7 +228,14 @@ class StateStore:
         temporary.write_text(
             json.dumps(self.state, ensure_ascii=False, indent=2), encoding="utf-8"
         )
-        os.replace(temporary, self.state_path)
+        for attempt in range(12):
+            try:
+                os.replace(temporary, self.state_path)
+                return
+            except PermissionError:
+                if attempt == 11:
+                    raise
+                time.sleep(0.05 * (attempt + 1))
 
     def _artifacts_valid(self, artifacts: dict[str, str]) -> bool:
         return all(

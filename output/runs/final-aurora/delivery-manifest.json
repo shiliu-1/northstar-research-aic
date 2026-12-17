@@ -1,0 +1,105 @@
+{
+  "run_id": "final-aurora",
+  "created_at": "2026-12-17T08:01:14.164993+00:00",
+  "artifacts": {
+    "html": {
+      "path": "output/runs/final-aurora/brief.html",
+      "sha256": "2c9e691f6a38c0e0d017dc6ebbc1dfa941e6b847d0312bfb1ff0193678594222"
+    },
+    "pdf": {
+      "path": "output/runs/final-aurora/brief.pdf",
+      "sha256": "01166ff57cf9a8bc74dbb63491bed6347f7f74d9897630e4ae464a285e36fea2"
+    },
+    "chart": {
+      "path": "output/runs/final-aurora/metrics-chart.png",
+      "sha256": "18ba1d55f4ef3875b51c1d458243351a782e38ccc19d637b75fdb0a53e3ccb68"
+    },
+    "evidence": {
+      "path": "output/runs/final-aurora/audit/evidence.json",
+      "sha256": "7ecd287887ea341f393e107331457529e09c126eb393596ebcc12ce24c663156"
+    },
+    "metrics": {
+      "path": "output/runs/final-aurora/audit/metrics.json",
+      "sha256": "ce3d8651e189475ab3d33cf3cbb890c51e8e70833c06f75d28f50cbe47a8727f"
+    },
+    "draft": {
+      "path": "output/runs/final-aurora/audit/draft.json",
+      "sha256": "f6f0ba3ff4feea8a2beca444bab4d1d96a8be2ed39b9636526109ec59e2a1426"
+    },
+    "review": {
+      "path": "output/runs/final-aurora/audit/review.json",
+      "sha256": "41f285c452226a941661206264698de83467b46214865f2779a847c35f03ed62"
+    },
+    "approval": {
+      "path": "output/runs/final-aurora/audit/approval.json",
+      "sha256": "53e7d45b1d190a3271057a802c552a87c9cafbdcb0a6d773f33b1f1d6372739e"
+    }
+  },
+  "checks": [
+    {
+      "name": "html_readable",
+      "ok": true
+    },
+    {
+      "name": "pdf_header_valid",
+      "ok": true
+    },
+    {
+      "name": "chart_present",
+      "ok": true
+    },
+    {
+      "name": "critic_passed",
+      "ok": true
+    },
+    {
+      "name": "human_approval_required",
+      "ok": true
+    },
+    {
+      "name": "human_approval_recorded",
+      "ok": true
+    }
+  ],
+  "human_approval_required": true,
+  "status": "delivered",
+  "approval": {
+    "run_id": "final-aurora",
+    "approved_by": "ws",
+    "approved_at": "2026-12-17T08:01:14Z",
+    "notes": "Approved after evidence checks, independent critic review, artifact verification, and Human Owner review.",
+    "decision": "approved_for_delivery",
+    "scope": "Research prototype output only; not investment advice."
+  },
+  "model_runtime": [
+    {
+      "role": "Report Agent",
+      "timestamp": "2026-12-17T08:01:13+00:00",
+      "provider": "replay:recorded-live-model",
+      "model": "deepseek-flash",
+      "status": "ok",
+      "warning": null,
+      "request_id": null,
+      "prompt_sha256": "bdf03d041776b46717ac793b091b7079884fe46d54699311fce64b218603d45d",
+      "response_sha256": "592099d6d72c0be33b4417f0144fef596e29354355fad6f84caeea6963b719e6",
+      "metadata": {
+        "recorded_from": "data/recorded_model_transcript.json"
+      }
+    },
+    {
+      "role": "Critic Agent",
+      "timestamp": "2026-12-17T08:01:13+00:00",
+      "provider": "replay:recorded-live-model",
+      "model": "deepseek-flash",
+      "status": "ok",
+      "warning": null,
+      "request_id": null,
+      "prompt_sha256": "ccf97697b0ff81182a2dd59fe1b4eebda01a3d89c49fc9251256a6c5aa445b7f",
+      "response_sha256": "8d54efea2aee14c0562801a07d16918272111f3de24c90325234b1c100d0c225",
+      "metadata": {
+        "recorded_from": "data/recorded_model_transcript.json"
+      }
+    }
+  ],
+  "state_file": ".state\\runs\\final-aurora\\state.json"
+}

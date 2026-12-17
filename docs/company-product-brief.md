@@ -27,7 +27,7 @@ post-processing.
 Input:
 
 - Company and ticker
-- A structured CSV or source-table PDF of annual or interim financial metrics
+- A structured CSV, text source-table PDF, or scanned table PDF of annual or interim financial metrics
 - A metadata file defining units, currency, period basis, as-of date, and source IDs
 
 Output:
@@ -59,12 +59,13 @@ The brief separates:
 | Criterion | Target |
 |---|---|
 | Traceability | 100% of source-dependent claims cite a row-level source ID |
+| OCR provenance | Scanned tables record engine, page, row, confidence, and bounding box |
 | Reproducibility | A run manifest records input hashes, code version, checks, and outputs |
 | Numerical integrity | All metrics recompute exactly from the checked table |
 | Independent review | Critic review contains zero unresolved critical findings |
 | Recovery | A failed run resumes from the last verified checkpoint |
 | Transparency | Facts, calculations, interpretations, and limits are separately labeled |
-| Approval | No brief becomes `delivered` without an explicit Human Owner decision |
+| Approval | No brief becomes `delivered` without an explicit Human Owner decision; rejection must return the full downstream review chain |
 | Agent audit | Provider, model, status, prompt hash, response hash, and finish reason are recorded |
 
 ## Human owner

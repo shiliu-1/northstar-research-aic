@@ -217,18 +217,34 @@ class ReplayProvider(ModelProvider):
 
     def __init__(self, project_root: Path, source_run_id: str) -> None:
         self.source_run_id = source_run_id
-        audit = project_root / "output" / "runs" / source_run_id / "audit"
-        self.report = json.loads(
-            (audit / "draft.json").read_text(encoding="utf-8")
-        )
-        self.critic = json.loads(
-            (audit / "review.json").read_text(encoding="utf-8")
-        )
-        self.model = (
-            self.report.get("model_audit", {}).get("model")
-            or self.critic.get("model_audit", {}).get("model")
-            or "recorded-model"
-        )
+        if source_run_id.endswith(".json"):
+            transcript = json.loads(
+                (project_root / source_run_id).read_text(encoding="utf-8")
+            )
+            self.report = {
+                "model_commentary": transcript["report"]["model_commentary"],
+                "model_audit": transcript["report"],
+            }
+            self.critic = {
+                "model_commentary": transcript["critic"]["model_commentary"],
+                "model_audit": transcript["critic"],
+            }
+            self.model = str(transcript.get("model") or "recorded-model")
+            self.source_label = "recorded-live-model"
+        else:
+            audit = project_root / "output" / "runs" / source_run_id / "audit"
+            self.report = json.loads(
+                (audit / "draft.json").read_text(encoding="utf-8")
+            )
+            self.critic = json.loads(
+                (audit / "review.json").read_text(encoding="utf-8")
+            )
+            self.model = (
+                self.report.get("model_audit", {}).get("model")
+                or self.critic.get("model_audit", {}).get("model")
+                or "recorded-model"
+            )
+            self.source_label = source_run_id
 
     def complete(
         self, role: str, system_prompt: str, payload: dict[str, Any]
@@ -238,14 +254,14 @@ class ReplayProvider(ModelProvider):
         if not text:
             return ProviderResponse(
                 text="",
-                provider=f"replay:{self.source_run_id}",
+                provider=f"replay:{self.source_label}",
                 model=self.model,
                 warning="Recorded model response is empty or unavailable.",
                 status="empty_response",
             )
         return ProviderResponse(
             text=text,
-            provider=f"replay:{self.source_run_id}",
+            provider=f"replay:{self.source_label}",
             model=self.model,
             metadata={"recorded_from": self.source_run_id},
         )

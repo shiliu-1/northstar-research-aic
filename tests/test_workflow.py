@@ -10,7 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from northstar.models import SimulatedInterruption, WorkflowRequest
-from northstar.workflow import Workflow, approve_run
+from northstar.workflow import (
+    Workflow,
+    approve_run,
+    request_changes,
+    resume_after_changes,
+)
 
 
 class WorkflowTests(unittest.TestCase):
@@ -51,6 +56,39 @@ class WorkflowTests(unittest.TestCase):
             review = json.loads((root / "output" / "audit" / "review.json").read_text(encoding="utf-8"))
             self.assertEqual(review["verdict"], "pass")
             self.assertEqual(review["critical_count"], 0)
+            team = json.loads(
+                (root / "output" / "audit" / "team-contract.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertGreaterEqual(len(team["roles"]), 8)
+            self.assertEqual(
+                len({role["mission"] for role in team["roles"]}),
+                len(team["roles"]),
+            )
+            ledger = json.loads(
+                (root / "output" / "audit" / "handoff-ledger.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(ledger["status"], "delivered")
+            self.assertEqual(
+                [entry["stage"] for entry in ledger["handoffs"]],
+                [
+                    "validate_request",
+                    "collect_evidence",
+                    "compute_metrics",
+                    "draft_report",
+                    "critic_review",
+                    "render_delivery",
+                    "verify_delivery",
+                    "human_approval",
+                    "finalize_delivery",
+                ],
+            )
+            self.assertTrue(
+                all(entry["artifact_hashes"] for entry in ledger["handoffs"])
+            )
 
     def test_interrupted_run_resumes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -125,6 +163,76 @@ class WorkflowTests(unittest.TestCase):
                 (root / "output" / "audit" / "review.json").read_text(encoding="utf-8")
             )
             self.assertEqual(review["verdict"], "pass")
+
+    def test_human_change_request_reopens_report_and_rechecks_delivery(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            workflow = Workflow(
+                self.request("test-human-changes"),
+                ROOT,
+                output_root=root / "output",
+                state_root=root,
+            )
+            result = workflow.run()
+            self.assertEqual(result["status"], "awaiting_approval")
+
+            rejected = request_changes(
+                ROOT,
+                "test-human-changes",
+                "Test Owner",
+                "Add explicit explanation of the net cash position and its limits.",
+                output_root=root / "output",
+                state_root=root,
+            )
+            self.assertEqual(rejected["status"], "changes_requested")
+            rejection = json.loads(
+                (root / "output" / "audit" / "rejection.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(rejection["decision"], "changes_requested")
+            self.assertIn("net cash position", rejection["notes"])
+            state = json.loads(
+                (root / ".state" / "runs" / "test-human-changes" / "state.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(state["status"], "changes_requested")
+            self.assertEqual(state["human_change_rounds"], 1)
+            self.assertNotIn("draft_report", state["completed"])
+            self.assertIn(
+                "changes_requested",
+                [event["event"] for event in state["events"]],
+            )
+
+            resumed = resume_after_changes(
+                ROOT,
+                "test-human-changes",
+                output_root=root / "output",
+                state_root=root,
+            )
+            self.assertEqual(resumed["status"], "awaiting_approval")
+            draft = json.loads(
+                (root / "output" / "audit" / "draft.json").read_text(encoding="utf-8")
+            )
+            self.assertTrue(
+                any(
+                    "net cash position" in paragraph
+                    for paragraph in draft["paragraphs"]
+                )
+            )
+            review = json.loads(
+                (root / "output" / "audit" / "review.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(review["verdict"], "pass")
+            state = json.loads(
+                (root / ".state" / "runs" / "test-human-changes" / "state.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+            self.assertEqual(state["status"], "awaiting_approval")
 
 
 if __name__ == "__main__":
