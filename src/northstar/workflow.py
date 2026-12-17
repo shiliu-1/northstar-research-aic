@@ -9,7 +9,7 @@ from typing import Any
 
 from .agents import AnalysisAgent, CriticAgent, EvidenceAgent, ReportAgent, write_json
 from .models import STAGES, SimulatedInterruption, ValidationBlocked, WorkflowRequest
-from .provider import ModelProvider, build_provider
+from .provider import ModelProvider, ReplayProvider, build_provider
 from .reporting import (
     create_metrics_chart,
     render_html,
@@ -47,7 +47,12 @@ class Workflow:
         )
         self.state_project_root = state_root.resolve() if state_root else self.project_root
         self.store = StateStore(self.state_project_root, request.run_id)
-        self.provider = provider or build_provider(request.provider_mode)
+        if provider is None and request.provider_mode == "replay":
+            self.provider = ReplayProvider(
+                self.project_root, request.replay_source_run
+            )
+        else:
+            self.provider = provider or build_provider(request.provider_mode)
         self.evidence_agent = EvidenceAgent()
         self.analysis_agent = AnalysisAgent()
         self.report_agent = ReportAgent(
@@ -432,6 +437,9 @@ def approve_run(
         resume=True,
         provider_mode=request_data.get("provider_mode", "deterministic"),
         repair_demo=bool(request_data.get("repair_demo", False)),
+        replay_source_run=request_data.get(
+            "replay_source_run", "model-live-demo"
+        ),
         task_definition=request_data.get(
             "task_definition",
             "Assess the supplied financial evidence without fetching market data.",

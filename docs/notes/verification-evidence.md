@@ -11,7 +11,7 @@ python -m unittest discover -s tests -v
 Observed result:
 
 ```text
-Ran 10 tests
+Ran 12 tests
 OK
 ```
 
@@ -28,6 +28,8 @@ Covered checks:
 - Evo feedback produces a candidate, runs tests, and records human adoption
 - Critic numeric checks accept equivalent formatting such as `14.39%` and `14.4%`
 - runtime code contains no home-directory, `.codex/auth.json`, or `C:\Users` dependency
+- recorded model responses replay identically without a credential
+- common financial-statement column aliases extract from generic text PDF tables
 
 ## Baseline delivery
 
@@ -67,6 +69,16 @@ repository, outputs, manifests, or logs. No personal directory is read.
 - repaired second draft
 - independent critic verdict `pass`
 - human approval and final delivery
+
+## Recorded-model replay demonstration
+
+`output/runs/replay-demo/` is a credential-free run that replays the exact
+Report/Critic text recorded from `model-live-demo`. Verification confirmed:
+
+- all six report paragraphs are identical to the recorded live-model run;
+- generation mode remains `model`;
+- both runtime entries report status `ok` from `replay:model-live-demo`;
+- the full deterministic gates, Critic, approval, renderer, and delivery still run.
 
 ## PDF evidence demonstration
 

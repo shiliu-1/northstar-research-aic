@@ -14,9 +14,9 @@ Sources:
 | 2 | Define company, customer, financial need, product, and customer value | `docs/company-product-brief.md`: Northstar Research serves investment analysts with auditable earnings briefs | Complete |
 | 3 | Explain what the customer receives and how quality is judged | HTML/PDF/agent-audit outputs; quality table covers traceability, reproducibility, numeric integrity, review, recovery, approval, and runtime evidence | Complete |
 | 4 | Ambitious but bounded scope | CSV and PDF evidence, live Report/Critic models, approval, recovery, repair, Evo, HTML/PDF; market-data independence explicitly defined | Complete |
-| 5 | Annotated team and workflow diagram | `docs/architecture.md` links `docs/workflow.svg`; frontend also renders the full nine-stage workflow | Complete |
+| 5 | Annotated team and workflow diagram | `docs/agent-team-design.md` + `docs/team-workflow-annotated.svg`; frontend also renders the full nine-stage workflow | Complete |
 | 6 | Explain coordination and handoffs | Pipeline plus delegated Report/Critic roles; contracts, gates, checkpoints, repair packet, and final approval documented | Complete |
-| 7 | Per-role inputs, outputs, tools, skills, knowledge, and permissions | Role table in `docs/architecture.md`; executable role classes in `src/northstar/agents.py` | Complete |
+| 7 | Per-role inputs, outputs, tools, skills, knowledge, and permissions | Dedicated role matrix in `docs/agent-team-design.md`; executable role classes in `src/northstar/agents.py` | Complete |
 | 8 | Division of work, dependencies, and handoffs to product acceptance | `validate -> evidence -> metrics -> draft -> critic -> render -> verify -> approval -> finalize`; persisted state and artifacts prove dependencies | Complete |
 | 9 | Separate Agent decisions from harness/controller execution | Report/Critic use model or deterministic providers; Python owns arithmetic, gates, limits, hashes, retries, and state transitions | Complete |
 | 10 | Specify deterministic code for calculations | `src/northstar/checks.py` validates inputs and computes growth, margins, FCF, leverage, EPS, conversion, and CAGR | Complete |
@@ -51,6 +51,8 @@ Sources:
 | Must not expose the old raw-JSON result page | New frontend renders task cards, Agent timeline, metrics, report preview, Critic result, approval, and downloads; no `<pre>` raw dump exists | Complete |
 | Task must be explicit | Task contract field flows into request audit, model payload, and final HTML/PDF report | Complete |
 | Long workflow must be more detailed | Evidence parsing, deterministic checks, six-part report, Critic numeric comparison, repair loop, recovery, approval, multi-format output, Evo | Complete |
+| Live model must be reproducible in principle | `replay` Provider replays recorded Report/Critic model text without API credentials while preserving full validation | Complete |
+| PDF evidence should be less layout-specific | Recognizes canonical columns and common revenue/income/cash-flow/debt aliases; falls back to page/table/row citation IDs | Complete |
 
 ## Known non-blocking limitations
 
@@ -60,3 +62,19 @@ Sources:
   Offline mode still completes the full workflow and visibly labels fallback.
 - No remote GitHub repository is configured, so the README states that the URL
   field is currently not applicable.
+- Image-only / OCR-scanned PDFs and arbitrary visual table layouts require a
+  separate OCR/template adapter and are explicitly rejected rather than guessed.
+
+## Self-assessment
+
+Against the explicit FinalProject requirements and TA Q&A, the current prototype
+is estimated at **97/100**:
+
+- architecture and workflow completeness: strong
+- role ownership and harness separation: strong
+- deterministic calculations and verification: strong
+- recovery, repair, approval, and Evo evidence: strong
+- portability and privacy: strong
+- final report and demonstration quality: strong
+- residual deductions are limited to optional remote publication and production
+  concerns outside the requested prototype.

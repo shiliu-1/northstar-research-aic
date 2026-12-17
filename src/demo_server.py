@@ -293,6 +293,7 @@ class Handler(BaseHTTPRequestHandler):
         if provider_mode not in {
             "deterministic",
             "deepseek-api",
+            "replay",
             "openai-compatible",
         }:
             provider_mode = "deterministic"
@@ -323,6 +324,9 @@ class Handler(BaseHTTPRequestHandler):
                     task_definition=str(
                         payload.get("task_definition")
                         or "Assess the supplied financial evidence without market data."
+                    ),
+                    replay_source_run=str(
+                        payload.get("replay_source_run") or "model-live-demo"
                     ),
                 )
                 result = Workflow(request, ROOT).run()

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from northstar.models import SimulatedInterruption, ValidationBlocked, WorkflowRequest
-from northstar.provider import build_provider
+from northstar.provider import ReplayProvider, build_provider
 from northstar.workflow import Workflow, create_run_id
 
 
@@ -26,11 +26,13 @@ def main() -> int:
         choices=[
             "deterministic",
             "deepseek-api",
+            "replay",
             "openai-compatible",
         ],
         default="deterministic",
     )
     parser.add_argument("--repair-demo", action="store_true")
+    parser.add_argument("--replay-run", default="model-live-demo")
     parser.add_argument(
         "--task",
         default=(
@@ -73,12 +75,18 @@ def main() -> int:
         provider_mode=args.provider,
         repair_demo=args.repair_demo,
         task_definition=args.task,
+        replay_source_run=args.replay_run,
     )
     try:
+        provider = (
+            ReplayProvider(ROOT, args.replay_run)
+            if args.provider == "replay"
+            else build_provider(args.provider)
+        )
         result = Workflow(
             request,
             ROOT,
-            provider=build_provider(args.provider),
+            provider=provider,
         ).run(fail_after=args.fail_after, resume=args.resume)
     except SimulatedInterruption as exc:
         print(json.dumps({"run_id": request.run_id, "status": "interrupted", "message": str(exc)}, indent=2))

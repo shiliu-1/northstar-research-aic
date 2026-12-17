@@ -27,6 +27,11 @@ See [docs/company-product-brief.md](docs/company-product-brief.md) and
 The complete final-project and TA-QA checklist is mapped to concrete files in
 [docs/requirements-traceability.md](docs/requirements-traceability.md).
 
+For FinalProject requirement 2, start with
+[docs/agent-team-design.md](docs/agent-team-design.md) and the dedicated
+annotated diagram
+[docs/team-workflow-annotated.svg](docs/team-workflow-annotated.svg).
+
 ## Core workflow
 
 ```text
@@ -77,6 +82,7 @@ The interface supports:
 
 - CSV or PDF evidence input
 - deterministic offline mode, DeepSeek API, or OpenAI-compatible provider
+- recorded-model replay for reproducible review without credentials
 - an explicit task contract stating evidence scope and prohibited actions
 - readable Agent progress, checked metrics, Critic results, and approval state
 - an intentional critic-failure/repair demonstration
@@ -112,6 +118,13 @@ python src/run_workflow.py \
 The provider reads only the standard environment variable. No home directory,
 Codex credential, Kimi credential, or other personal folder is accessed. A
 missing key safely falls back to deterministic mode with an explicit warning.
+
+### Recorded model replay
+
+`--provider replay --replay-run model-live-demo` replays the model's recorded
+Report and Critic responses. It needs no API key and produces the same narrative
+while still running every deterministic gate, citation check, approval step, and
+renderer.
 
 ### OpenAI-compatible
 
@@ -190,9 +203,12 @@ python src/run_workflow.py \
   --run-id pdf-evidence-demo
 ```
 
-`pdfplumber` extracts the labeled financial table. Extracted rows retain source
-IDs, and fallback page/table/row provenance is generated when an input table
-lacks a source column.
+`pdfplumber` extracts canonical financial tables and common aliases such as
+`Revenue / Net sales`, `Operating income / Income from operations`, and
+`Capex / Capital expenditures`. Extracted rows retain source IDs, and fallback
+page/table/row provenance is generated when an input table lacks a source
+column. Image-only scans and arbitrary visual layouts are rejected with a clear
+message rather than guessed.
 
 ## Evo feedback loop
 
@@ -250,9 +266,18 @@ The packaging helper includes `.git/`, `.state/`, `.logs/`, generated results,
 tests, prompts, and documentation while excluding caches, temporary files,
 virtual environments, and credentials.
 
+## Repository
+
+The ZIP contains the complete local Git history and does not require a remote
+repository. If a GitHub URL is added later, follow the safe steps in
+[docs/github-publishing.md](docs/github-publishing.md).
+
 ## Limitations
 
 - The bundled dataset is synthetic and explicitly labeled.
 - Model output is non-deterministic; Python calculations and critic gates remain authoritative.
 - The prototype is not a production trading, valuation, credit, or investment-advice system.
 - Human approval is enforced for delivery, but the prototype does not provide production identity or signature infrastructure.
+
+Production identity, tenant isolation, and hosting boundaries are documented in
+[docs/notes/production-boundaries.md](docs/notes/production-boundaries.md).

@@ -4,6 +4,7 @@ Important demonstration runs:
 
 - `runs/demo-baseline/` - deterministic CSV baseline with human approval
 - `runs/model-live-demo/` - live DeepSeek Report and Critic Agents
+- `runs/replay-demo/` - credential-free, paragraph-identical model replay
 - `runs/recovery-demo/` - interrupted and resumed workflow
 - `runs/repair-demo/` - critic failure and repaired second draft
 - `runs/pdf-evidence-demo/` - PDF source-table extraction

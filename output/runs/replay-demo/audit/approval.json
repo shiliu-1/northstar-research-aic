@@ -1,0 +1,8 @@
+{
+  "run_id": "replay-demo",
+  "approved_by": "ws",
+  "approved_at": "2026-12-17T05:32:17Z",
+  "notes": "Approved after credential-free deterministic replay of recorded model responses.",
+  "decision": "approved_for_delivery",
+  "scope": "Research prototype output only; not investment advice."
+}

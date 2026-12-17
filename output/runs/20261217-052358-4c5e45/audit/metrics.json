@@ -1,0 +1,111 @@
+{
+  "company": "Aurora Semiconductor",
+  "ticker": "AURA",
+  "as_of": "2025-12-31",
+  "currency": "USD",
+  "units": "millions except diluted shares",
+  "dataset_status": "synthetic_demo",
+  "periods": [
+    "FY2022",
+    "FY2023",
+    "FY2024",
+    "FY2025"
+  ],
+  "series": {
+    "revenue": [
+      1000.0,
+      1150.0,
+      1320.0,
+      1510.0
+    ],
+    "revenue_growth": [
+      null,
+      0.1499999999999999,
+      0.14782608695652177,
+      0.14393939393939403
+    ],
+    "gross_margin": [
+      0.6,
+      0.6,
+      0.6060606060606061,
+      0.609271523178808
+    ],
+    "operating_margin": [
+      0.17,
+      0.1782608695652174,
+      0.1893939393939394,
+      0.20198675496688742
+    ],
+    "net_margin": [
+      0.12,
+      0.12608695652173912,
+      0.13484848484848486,
+      0.1456953642384106
+    ],
+    "free_cash_flow": [
+      130.0,
+      150.0,
+      190.0,
+      235.0
+    ],
+    "net_debt": [
+      -50.0,
+      -120.0,
+      -240.0,
+      -370.0
+    ],
+    "diluted_eps": [
+      1.2,
+      1.4356435643564356,
+      1.7450980392156863,
+      2.1359223300970873
+    ]
+  },
+  "latest": {
+    "period": "FY2025",
+    "source_id": "SYN-AURA-FY2025",
+    "revenue": 1510.0,
+    "revenue_growth": 0.14393939393939403,
+    "revenue_cagr": 0.1472524199154921,
+    "gross_margin": 0.609271523178808,
+    "operating_margin": 0.20198675496688742,
+    "net_margin": 0.1456953642384106,
+    "free_cash_flow": 235.0,
+    "free_cash_flow_margin": 0.15562913907284767,
+    "net_debt": -370.0,
+    "net_debt_to_fcf": -1.574468085106383,
+    "free_cash_flow_conversion": 1.0681818181818181,
+    "operating_cash_conversion": 1.6363636363636365,
+    "diluted_eps": 2.1359223300970873,
+    "diluted_eps_growth": 0.22395549252754443,
+    "net_cash_position": true
+  },
+  "change": {
+    "gross_margin_vs_first": 0.009271523178807972,
+    "operating_margin_vs_first": 0.03198675496688741,
+    "net_debt_vs_first": -320.0,
+    "diluted_eps_vs_previous": 0.390824290881401
+  },
+  "trajectory_checks": {
+    "revenue_growth_positive": true,
+    "operating_margin_expanded": true,
+    "free_cash_flow_positive": true,
+    "net_debt_reduced": true
+  },
+  "research_posture": "Constructive operating trajectory",
+  "posture_code": "constructive",
+  "formula_notes": {
+    "revenue_growth": "latest revenue / prior-period revenue - 1",
+    "revenue_cagr": "(latest revenue / first revenue)^(1/years) - 1",
+    "free_cash_flow": "operating cash flow - capital expenditure",
+    "net_debt": "total debt - cash",
+    "diluted_eps": "net income / diluted shares"
+  },
+  "latest_source_id": "SYN-AURA-FY2025",
+  "source_id_by_period": {
+    "FY2022": "SYN-AURA-FY2022",
+    "FY2023": "SYN-AURA-FY2023",
+    "FY2024": "SYN-AURA-FY2024",
+    "FY2025": "SYN-AURA-FY2025"
+  }
+}

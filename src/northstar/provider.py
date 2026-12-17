@@ -210,6 +210,47 @@ class DeepSeekAPIProvider(ModelProvider):
             )
 
 
+class ReplayProvider(ModelProvider):
+    """Replay approved model responses for deterministic, credential-free runs."""
+
+    name = "model-replay"
+
+    def __init__(self, project_root: Path, source_run_id: str) -> None:
+        self.source_run_id = source_run_id
+        audit = project_root / "output" / "runs" / source_run_id / "audit"
+        self.report = json.loads(
+            (audit / "draft.json").read_text(encoding="utf-8")
+        )
+        self.critic = json.loads(
+            (audit / "review.json").read_text(encoding="utf-8")
+        )
+        self.model = (
+            self.report.get("model_audit", {}).get("model")
+            or self.critic.get("model_audit", {}).get("model")
+            or "recorded-model"
+        )
+
+    def complete(
+        self, role: str, system_prompt: str, payload: dict[str, Any]
+    ) -> ProviderResponse:
+        source = self.report if role == "report" else self.critic
+        text = str(source.get("model_commentary") or "")
+        if not text:
+            return ProviderResponse(
+                text="",
+                provider=f"replay:{self.source_run_id}",
+                model=self.model,
+                warning="Recorded model response is empty or unavailable.",
+                status="empty_response",
+            )
+        return ProviderResponse(
+            text=text,
+            provider=f"replay:{self.source_run_id}",
+            model=self.model,
+            metadata={"recorded_from": self.source_run_id},
+        )
+
+
 def build_provider(mode: str | None = None) -> ModelProvider:
     selected = (mode or os.getenv("NORTHSTAR_PROVIDER", "deterministic")).lower()
     if selected in {"openai", "openai-compatible", "compatible"}:

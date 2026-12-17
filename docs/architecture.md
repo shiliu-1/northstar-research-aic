@@ -2,6 +2,10 @@
 
 ![Workflow diagram](workflow.svg)
 
+The standalone response to FinalProject requirement 2 is
+[agent-team-design.md](agent-team-design.md), with the annotated diagram
+[team-workflow-annotated.svg](team-workflow-annotated.svg).
+
 ## Operating principle
 
 The design follows the course's `Agent = Model + Harness` model. Models propose

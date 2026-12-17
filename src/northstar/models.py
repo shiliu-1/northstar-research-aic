@@ -48,6 +48,7 @@ class WorkflowRequest:
         "Assess the revenue-growth, profitability, cash-flow, leverage, and diluted-EPS "
         "trajectory using only the supplied financial evidence. Do not fetch market data."
     )
+    replay_source_run: str = "model-live-demo"
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -59,6 +60,7 @@ class WorkflowRequest:
             "provider_mode": self.provider_mode,
             "repair_demo": self.repair_demo,
             "task_definition": self.task_definition,
+            "replay_source_run": self.replay_source_run,
         }
 
 

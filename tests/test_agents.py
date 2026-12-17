@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,7 +10,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from northstar.agents import CriticAgent
 from northstar.checks import calculate_metrics, load_evidence
-from northstar.provider import DeterministicProvider
+from northstar.provider import DeterministicProvider, ReplayProvider
 
 
 class AgentTests(unittest.TestCase):
@@ -40,6 +41,28 @@ class AgentTests(unittest.TestCase):
             if finding["code"].startswith("missing_metric_")
         ]
         self.assertEqual(missing, [])
+
+    def test_replay_provider_returns_recorded_model_text(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary)
+            audit = project / "output/runs/source/audit"
+            audit.mkdir(parents=True)
+            (audit / "draft.json").write_text(
+                '{"model_commentary":"recorded report",'
+                '"model_audit":{"model":"demo-model"}}',
+                encoding="utf-8",
+            )
+            (audit / "review.json").write_text(
+                '{"model_commentary":"recorded critic",'
+                '"model_audit":{"model":"demo-model"}}',
+                encoding="utf-8",
+            )
+            provider = ReplayProvider(project, "source")
+            report = provider.complete("report", "system", {})
+            critic = provider.complete("critic", "system", {})
+            self.assertEqual(report.text, "recorded report")
+            self.assertEqual(critic.text, "recorded critic")
+            self.assertEqual(report.model, "demo-model")
 
 
 if __name__ == "__main__":

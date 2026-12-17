@@ -243,6 +243,7 @@
             <label for="provider">报告与 Critic 使用的 Provider</label>
             <select id="provider">
               <option value="deterministic">Portable offline mode（无需 API Key）</option>
+              <option value="replay">Recorded model replay（可复现真实模型输出）</option>
               <option value="deepseek-api">DeepSeek API（需配置环境变量）</option>
               <option value="openai-compatible">OpenAI-compatible API（需配置环境变量）</option>
             </select>
@@ -519,7 +520,8 @@ runButton.addEventListener("click", async () => {
         input_format:$("inputFormat").value,
         provider:$("provider").value,
         repair_demo:$("repairDemo").checked,
-        task_definition:$("taskDefinition").value
+        task_definition:$("taskDefinition").value,
+        replay_source_run:"model-live-demo"
       })
     });
     const data = await response.json();
