@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import hashlib
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -54,11 +55,44 @@ def build_archive(project_root: Path, student_id: str, destination: Path) -> dic
     if destination.exists():
         destination.unlink()
 
-    files = [
-        path
-        for path in project_root.rglob("*")
-        if path.is_file() and should_include(path.relative_to(project_root))
+    raw_tracked = subprocess.check_output(
+        ["git", "ls-files", "-z"],
+        cwd=project_root,
+    )
+    tracked = [
+        project_root / Path(item.decode("utf-8"))
+        for item in raw_tracked.split(b"\0")
+        if item
     ]
+    tracked_set = {path.resolve() for path in tracked}
+
+    official_runs = {
+        path.parts[2]
+        for path in tracked
+        if len(path.parts) > 3
+        and path.parts[0] == "output"
+        and path.parts[1] == "runs"
+    }
+
+    files = [path for path in tracked if path.is_file() and should_include(path.relative_to(project_root))]
+    files.extend(
+        path
+        for path in (project_root / ".git").rglob("*")
+        if path.is_file()
+    )
+    for run_id in sorted(official_runs):
+        for root_name in (".state", ".logs"):
+            root = project_root / root_name
+            if not root.exists():
+                continue
+            pattern = f"runs/{run_id}/" if root_name == ".state" else f"{run_id}."
+            files.extend(
+                path
+                for path in root.rglob("*")
+                if path.is_file()
+                and pattern in str(path.relative_to(project_root)).replace("\\", "/")
+                and path.resolve() not in tracked_set
+            )
     files.sort(key=lambda path: str(path.relative_to(project_root)).lower())
 
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
