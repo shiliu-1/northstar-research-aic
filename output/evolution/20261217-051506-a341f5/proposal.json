@@ -1,6 +1,6 @@
 {
-  "proposal_id": "20261216-143147-0b5356",
-  "created_at": "2026-12-16T14:31:47Z",
+  "proposal_id": "20261217-051506-a341f5",
+  "created_at": "2026-12-17T05:15:06Z",
   "run_id": "demo-baseline",
   "feedback": "请把控制页面的原始数据展示替换为清晰的任务契约、Agent 进度、核验指标、Critic 结果和人工审批界面，并增加 Critic 数值等价格式的回归测试。",
   "linked_evidence": {
@@ -16,16 +16,16 @@
     "tests/test_agents.py"
   ],
   "evaluation": {
-    "command": "C:\\Users\\86199\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe -m unittest discover -s tests -v",
+    "command": "python -m unittest discover -s tests -v",
     "status": "supported",
     "returncode": 0,
-    "log": "output\\evolution\\20261216-143147-0b5356\\evaluation.log",
-    "evaluated_at": "2026-12-16T14:31:51Z"
+    "log": "output\\evolution\\20261217-051506-a341f5\\evaluation.log",
+    "evaluated_at": "2026-12-17T05:15:09Z"
   },
   "adoption": {
     "status": "adopted",
     "approved_by": "ws",
-    "approved_at": "2026-12-16T14:31:52Z",
+    "approved_at": "2026-12-17T05:15:09Z",
     "rollback": "Revert the candidate commit and keep the prior active version."
   },
   "status": "adopted"

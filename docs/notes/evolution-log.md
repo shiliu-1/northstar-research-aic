@@ -43,12 +43,13 @@ and the human approval gate. The feedback also requested a regression test for
 equivalent numeric formatting such as `14.39%` and `14.4%`.
 
 The candidate affected `frontend/index.html`, `src/demo_server.py`,
-`src/northstar/agents.py`, and `tests/test_agents.py`. The fixed nine-test suite
+`src/northstar/agents.py`, `tests/test_agents.py`, and
+`tests/test_portability.py`. The fixed ten-test suite
 completed successfully, and the proposal was explicitly adopted by `ws`.
 Evidence is retained in:
 
-- `output/evolution/20261216-143147-0b5356/proposal.json`
-- `output/evolution/20261216-143147-0b5356/evaluation.log`
+- `output/evolution/20261217-051506-a341f5/proposal.json`
+- `output/evolution/20261217-051506-a341f5/evaluation.log`
 - `docs/notes/evolution-adoptions.json`
 
 The rollback path is to revert the candidate commit and retain the prior active

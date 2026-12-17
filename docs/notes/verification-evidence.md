@@ -11,7 +11,7 @@ python -m unittest discover -s tests -v
 Observed result:
 
 ```text
-Ran 9 tests
+Ran 10 tests
 OK
 ```
 
@@ -27,6 +27,7 @@ Covered checks:
 - an intentional critic failure triggers repair and a passing second review
 - Evo feedback produces a candidate, runs tests, and records human adoption
 - Critic numeric checks accept equivalent formatting such as `14.39%` and `14.4%`
+- runtime code contains no home-directory, `.codex/auth.json`, or `C:\Users` dependency
 
 ## Baseline delivery
 
@@ -54,8 +55,8 @@ artifact hashes, checks, and model-runtime evidence.
 - final narrative generation mode `model`
 - six model-written paragraphs rather than template fallback
 
-The local credential is read from `.codex/auth.json` and is never copied into
-the repository, outputs, manifests, or logs.
+The API key is supplied through `DEEPSEEK_API_KEY` and is never copied into the
+repository, outputs, manifests, or logs. No personal directory is read.
 
 ## Critic repair demonstration
 

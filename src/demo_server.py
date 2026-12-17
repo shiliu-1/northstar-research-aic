@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import sys
 import threading
 import urllib.parse
+import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -289,8 +292,7 @@ class Handler(BaseHTTPRequestHandler):
         provider_mode = str(payload.get("provider") or "deterministic")
         if provider_mode not in {
             "deterministic",
-            "deepseek-local",
-            "kimi-oauth",
+            "deepseek-api",
             "openai-compatible",
         }:
             provider_mode = "deterministic"
@@ -377,8 +379,29 @@ FRONTEND_PATH = ROOT / "frontend" / "index.html"
 
 
 def main() -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    print("Northstar Research demo: http://127.0.0.1:8765")
+    parser = argparse.ArgumentParser(description="Run the Northstar demo UI.")
+    parser.add_argument("--port", type=int, default=int(os.getenv("NORTHSTAR_PORT", "8765")))
+    parser.add_argument("--no-browser", action="store_true")
+    args = parser.parse_args()
+
+    server = None
+    bound_port = args.port
+    for candidate in range(args.port, args.port + 20):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", candidate), Handler)
+            bound_port = candidate
+            break
+        except OSError:
+            continue
+    if server is None:
+        raise RuntimeError(
+            f"No free localhost port found in {args.port}-{args.port + 19}."
+        )
+
+    url = f"http://127.0.0.1:{bound_port}"
+    print(f"Northstar Research demo: {url}")
+    if not args.no_browser and not os.getenv("NORTHSTAR_NO_BROWSER"):
+        threading.Timer(0.7, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

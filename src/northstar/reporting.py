@@ -698,8 +698,17 @@ def write_delivery_manifest(
     status: str = "awaiting_approval",
     approval: dict[str, Any] | None = None,
     model_runtime: list[dict[str, Any]] | None = None,
+    project_root: Path | None = None,
 ) -> None:
     from .checks import sha256_file
+
+    def artifact_reference(path: Path) -> str:
+        if project_root is not None:
+            try:
+                return path.resolve().relative_to(project_root.resolve()).as_posix()
+            except ValueError:
+                pass
+        return path.name
 
     payload = {
         "run_id": run_id,
@@ -707,7 +716,10 @@ def write_delivery_manifest(
             __import__("datetime").timezone.utc
         ).isoformat(),
         "artifacts": {
-            name: {"path": str(path), "sha256": sha256_file(path)}
+            name: {
+                "path": artifact_reference(path),
+                "sha256": sha256_file(path),
+            }
             for name, path in artifacts.items()
         },
         "checks": checks,

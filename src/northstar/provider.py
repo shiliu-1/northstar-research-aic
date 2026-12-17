@@ -2,10 +2,7 @@ from __future__ import annotations
 
 import json
 import os
-import platform
-import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -111,188 +108,13 @@ class OpenAICompatibleProvider(ModelProvider):
             )
 
 
-class KimiOAuthProvider(ModelProvider):
-    """Use the locally authenticated Kimi Code OAuth session when available."""
+class DeepSeekAPIProvider(ModelProvider):
+    """Use a portable DeepSeek API key supplied through environment variables."""
 
-    name = "kimi-oauth"
-    client_id = "17e5f671-d194-4dfb-9706-5516cb48c098"
-    oauth_host = "https://auth.kimi.com"
-    default_base_url = "https://api.kimi.com/coding/v1"
-
-    def __init__(self, home: Path | None = None) -> None:
-        configured_home = os.getenv("KIMI_CODE_HOME")
-        self.home = (
-            home
-            if home is not None
-            else Path(configured_home)
-            if configured_home
-            else Path.home() / ".kimi-code"
-        )
-        self.credentials_path = self.home / "credentials" / "kimi-code.json"
-        self.device_id_path = self.home / "device_id"
-        self.base_url = os.getenv(
-            "KIMI_CODE_BASE_URL", self.default_base_url
-        ).rstrip("/")
-        self.model = os.getenv("KIMI_MODEL", "kimi-for-coding")
-
-    @property
-    def configured(self) -> bool:
-        return self.credentials_path.is_file()
-
-    def _refresh_access_token(self) -> str:
-        credentials = json.loads(self.credentials_path.read_text(encoding="utf-8"))
-        now = int(time.time())
-        access_token = str(credentials.get("access_token") or "")
-        expires_at = int(credentials.get("expires_at") or 0)
-        if access_token and expires_at - now > 300:
-            return access_token
-
-        refresh_token = credentials.get("refresh_token")
-        if not refresh_token:
-            raise RuntimeError("Kimi credentials contain no refresh token.")
-        body = urllib.parse.urlencode(
-            {
-                "client_id": self.client_id,
-                "grant_type": "refresh_token",
-                "refresh_token": refresh_token,
-            }
-        ).encode("utf-8")
-        request = urllib.request.Request(
-            f"{self.oauth_host}/api/oauth/token",
-            data=body,
-            headers={
-                "Content-Type": "application/x-www-form-urlencoded",
-                "Accept": "application/json",
-                "User-Agent": "northstar-research",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(request, timeout=30) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-        token = payload.get("access_token")
-        if not token:
-            raise RuntimeError("Kimi OAuth refresh returned no access token.")
-        credentials["access_token"] = token
-        credentials["refresh_token"] = payload.get(
-            "refresh_token", credentials.get("refresh_token")
-        )
-        credentials["token_type"] = payload.get("token_type", "Bearer")
-        credentials["scope"] = payload.get("scope", credentials.get("scope"))
-        credentials["expires_in"] = payload.get(
-            "expires_in", credentials.get("expires_in")
-        )
-        credentials["expires_at"] = now + int(payload.get("expires_in", 900))
-        try:
-            self.credentials_path.write_text(
-                json.dumps(credentials, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
-        except OSError:
-            # A read-only credential store must not prevent a one-shot session.
-            pass
-        return str(token)
-
-    def _headers(self, access_token: str) -> dict[str, str]:
-        device_id = ""
-        if self.device_id_path.is_file():
-            device_id = self.device_id_path.read_text(encoding="utf-8").strip()
-        version = os.getenv("KIMI_CLI_VERSION", "2.5.3")
-        return {
-            "Authorization": f"Bearer {access_token}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "User-Agent": f"kimi-code-cli/{version}",
-            "X-Msh-Platform": "win32" if os.name == "nt" else os.name,
-            "X-Msh-Version": version,
-            "X-Msh-Device-Name": platform.node() or "unknown",
-            "X-Msh-Device-Model": (
-                f"Windows {platform.release()} {platform.machine()}"
-                if os.name == "nt"
-                else f"{platform.system()} {platform.release()} {platform.machine()}"
-            ),
-            "X-Msh-Os-Version": platform.release() or "unknown",
-            **({"X-Msh-Device-Id": device_id} if device_id else {}),
-        }
-
-    def complete(
-        self, role: str, system_prompt: str, payload: dict[str, Any]
-    ) -> ProviderResponse:
-        if not self.configured:
-            return ProviderResponse(
-                text="",
-                provider=self.name,
-                model=self.model,
-                warning="Kimi OAuth credentials were not found.",
-                status="not_configured",
-            )
-        try:
-            access_token = self._refresh_access_token()
-        except Exception as exc:
-            return ProviderResponse(
-                text="",
-                provider=self.name,
-                model=self.model,
-                warning=f"Kimi OAuth refresh failed: {exc}",
-                status="auth_failed",
-            )
-
-        body = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {
-                    "role": "user",
-                    "content": json.dumps(payload, ensure_ascii=False, indent=2),
-                },
-            ],
-            "temperature": 0.2,
-            "max_tokens": 1800,
-        }
-        request = urllib.request.Request(
-            f"{self.base_url}/chat/completions",
-            data=json.dumps(body).encode("utf-8"),
-            headers=self._headers(access_token),
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=90) as response:
-                response_body = json.loads(response.read().decode("utf-8"))
-                text = response_body["choices"][0]["message"]["content"]
-                return ProviderResponse(
-                    text=text,
-                    provider=self.name,
-                    model=self.model,
-                    request_id=response.headers.get("x-trace-id")
-                    or response.headers.get("x-request-id"),
-                )
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", "replace")
-            return ProviderResponse(
-                text="",
-                provider=self.name,
-                model=self.model,
-                warning=f"Kimi model request failed (HTTP {exc.code}): {detail[:500]}",
-                status="permission_denied" if exc.code == 403 else "failed",
-            )
-        except Exception as exc:
-            return ProviderResponse(
-                text="",
-                provider=self.name,
-                model=self.model,
-                warning=f"Kimi model request failed: {exc}",
-                status="failed",
-            )
-
-
-class DeepSeekLocalProvider(ModelProvider):
-    """Use the OpenAI-compatible DeepSeek endpoint configured by Codex locally."""
-
-    name = "deepseek-local"
+    name = "deepseek-api"
 
     def __init__(self) -> None:
-        self.auth_path = Path(
-            os.getenv("CODEX_AUTH_PATH", str(Path.home() / ".codex" / "auth.json"))
-        )
+        self.api_key = os.getenv("DEEPSEEK_API_KEY", "")
         self.base_url = os.getenv(
             "DEEPSEEK_BASE_URL", "https://api.deepseek.com"
         ).rstrip("/")
@@ -300,7 +122,7 @@ class DeepSeekLocalProvider(ModelProvider):
 
     @property
     def configured(self) -> bool:
-        return self.auth_path.is_file()
+        return bool(self.api_key)
 
     def complete(
         self, role: str, system_prompt: str, payload: dict[str, Any]
@@ -310,27 +132,7 @@ class DeepSeekLocalProvider(ModelProvider):
                 text="",
                 provider=self.name,
                 model=self.model,
-                warning=f"Local Codex auth file was not found: {self.auth_path}",
-                status="not_configured",
-            )
-        try:
-            api_key = json.loads(
-                self.auth_path.read_text(encoding="utf-8")
-            ).get("OPENAI_API_KEY", "")
-        except (OSError, json.JSONDecodeError) as exc:
-            return ProviderResponse(
-                text="",
-                provider=self.name,
-                model=self.model,
-                warning=f"Could not read local model credentials: {exc}",
-                status="auth_failed",
-            )
-        if not api_key:
-            return ProviderResponse(
-                text="",
-                provider=self.name,
-                model=self.model,
-                warning="Local Codex auth file contains no model credential.",
+                warning="DEEPSEEK_API_KEY is not set.",
                 status="not_configured",
             )
 
@@ -351,7 +153,7 @@ class DeepSeekLocalProvider(ModelProvider):
             f"{self.base_url}/chat/completions",
             data=json.dumps(body).encode("utf-8"),
             headers={
-                "Authorization": f"Bearer {api_key}",
+                "Authorization": f"Bearer {self.api_key}",
                 "Content-Type": "application/json",
                 "Accept": "application/json",
                 "User-Agent": "northstar-research",
@@ -412,8 +214,6 @@ def build_provider(mode: str | None = None) -> ModelProvider:
     selected = (mode or os.getenv("NORTHSTAR_PROVIDER", "deterministic")).lower()
     if selected in {"openai", "openai-compatible", "compatible"}:
         return OpenAICompatibleProvider()
-    if selected in {"kimi", "kimi-oauth"}:
-        return KimiOAuthProvider()
-    if selected in {"deepseek", "deepseek-local"}:
-        return DeepSeekLocalProvider()
+    if selected in {"deepseek", "deepseek-api", "deepseek-local"}:
+        return DeepSeekAPIProvider()
     return DeterministicProvider()

@@ -24,6 +24,8 @@ releases HTML and PDF.
 
 See [docs/company-product-brief.md](docs/company-product-brief.md) and
 [docs/architecture.md](docs/architecture.md).
+The complete final-project and TA-QA checklist is mapped to concrete files in
+[docs/requirements-traceability.md](docs/requirements-traceability.md).
 
 ## Core workflow
 
@@ -74,7 +76,7 @@ Open <http://127.0.0.1:8765>. The standalone page is
 The interface supports:
 
 - CSV or PDF evidence input
-- deterministic, DeepSeek, Kimi OAuth, or OpenAI-compatible providers
+- deterministic offline mode, DeepSeek API, or OpenAI-compatible provider
 - an explicit task contract stating evidence scope and prohibited actions
 - readable Agent progress, checked metrics, Critic results, and approval state
 - an intentional critic-failure/repair demonstration
@@ -92,26 +94,24 @@ the downloaded audit files.
 No credential is required. Agent roles still use separate prompts and
 contexts, while Python remains authoritative.
 
-### DeepSeek local
+### DeepSeek API
 
-The project can reuse the locally authenticated Codex model endpoint:
+Set `DEEPSEEK_API_KEY` locally, then choose `--provider deepseek-api`:
 
 ```bash
+export DEEPSEEK_API_KEY="<set locally; never commit>"
+
 python src/run_workflow.py \
   --company "Aurora Semiconductor" \
   --ticker AURA \
   --input data/raw/sample_aurora.csv \
   --run-id model-live-demo \
-  --provider deepseek-local
+  --provider deepseek-api
 ```
 
-The provider reads the existing local `.codex/auth.json`; the credential is
-never copied into outputs, manifests, logs, or Git.
-
-### Kimi OAuth
-
-`--provider kimi-oauth` reuses the local Kimi Code OAuth session. A paid Kimi
-Code entitlement is required by the upstream service.
+The provider reads only the standard environment variable. No home directory,
+Codex credential, Kimi credential, or other personal folder is accessed. A
+missing key safely falls back to deterministic mode with an explicit warning.
 
 ### OpenAI-compatible
 
@@ -128,6 +128,14 @@ fiscal-year performance table, cash-flow and leverage table, formulas,
 Agent-runtime evidence, critic status, limitations, and the human approval
 badge. Critic numeric checks compare values with tolerances rather than requiring
 identical number formatting.
+
+## Portability
+
+- Default mode requires no network, API key, or personal directory.
+- All recorded input, output, and state paths are project-relative.
+- `src/demo_server.py` automatically selects the next free local port.
+- `python src/demo_server.py` opens the correct localhost URL in the browser.
+- Generated states, reports, and manifests never embed the author's home path.
 
 ## Human approval gate
 

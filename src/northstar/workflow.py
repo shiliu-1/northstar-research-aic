@@ -63,7 +63,7 @@ class Workflow:
 
     def run(self, fail_after: str | None = None, resume: bool | None = None) -> dict[str, Any]:
         resume = self.request.resume if resume is None else resume
-        request_payload = self.request.as_dict()
+        request_payload = self._request_payload()
         if resume:
             self.store.load()
             assert self.store.state is not None
@@ -139,7 +139,11 @@ class Workflow:
         manifest_path = self.output_root / "delivery-manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         manifest["status"] = "delivered"
-        manifest["state_file"] = str(self.store.state_path)
+        manifest["state_file"] = str(
+            self.store.state_path.resolve().relative_to(
+                self.state_project_root.resolve()
+            )
+        )
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         return self._result("delivered")
 
@@ -154,8 +158,8 @@ class Workflow:
                 "company": self.request.company,
                 "ticker": self.request.ticker,
                 "task_definition": self.request.task_definition,
-                "input": str(self.request.input_path),
-                "metadata": str(self.request.meta_path),
+                "input": self._portable_reference(self.request.input_path),
+                "metadata": self._portable_reference(self.request.meta_path),
                 "checks": ["input_files_present", "identity_present"],
             }
             path = self.audit_dir / "request.json"
@@ -275,6 +279,7 @@ class Workflow:
                     draft.get("model_audit", {}),
                     review.get("model_audit", {}),
                 ],
+                project_root=self.project_root,
             )
             return [self._relative(path)]
 
@@ -337,6 +342,7 @@ class Workflow:
                     draft.get("model_audit", {}),
                     review.get("model_audit", {}),
                 ],
+                project_root=self.project_root,
             )
             self.store.checkpoint(
                 "render_delivery",
@@ -361,6 +367,21 @@ class Workflow:
 
     def _relative(self, path: Path) -> str:
         return str(path.resolve().relative_to(self.state_project_root.resolve()))
+
+    def _portable_reference(self, path: Path) -> str:
+        resolved = path.resolve()
+        try:
+            return resolved.relative_to(self.project_root.resolve()).as_posix()
+        except ValueError as exc:
+            raise ValidationBlocked(
+                f"Input must be inside the project folder for portable state: {path.name}"
+            ) from exc
+
+    def _request_payload(self) -> dict[str, Any]:
+        payload = self.request.as_dict()
+        payload["input_path"] = self._portable_reference(self.request.input_path)
+        payload["meta_path"] = self._portable_reference(self.request.meta_path)
+        return payload
 
     def _result(self, status: str) -> dict[str, Any]:
         return {
@@ -396,11 +417,17 @@ def approve_run(
         raise ValidationBlocked("Human approver name is required.")
 
     request_data = state["request"]
+    input_path = Path(request_data["input_path"])
+    meta_path = Path(request_data["meta_path"])
+    if not input_path.is_absolute():
+        input_path = project_root / input_path
+    if not meta_path.is_absolute():
+        meta_path = project_root / meta_path
     request = WorkflowRequest(
         company=request_data["company"],
         ticker=request_data["ticker"],
-        input_path=Path(request_data["input_path"]),
-        meta_path=Path(request_data["meta_path"]),
+        input_path=input_path,
+        meta_path=meta_path,
         run_id=run_id,
         resume=True,
         provider_mode=request_data.get("provider_mode", "deterministic"),

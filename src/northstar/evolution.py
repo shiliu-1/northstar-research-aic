@@ -148,7 +148,7 @@ def evaluate(project_root: Path, proposal_id: str) -> dict[str, Any]:
         completed.stdout + "\n" + completed.stderr, encoding="utf-8"
     )
     proposal["evaluation"] = {
-        "command": " ".join(command),
+        "command": "python -m unittest discover -s tests -v",
         "status": "supported" if completed.returncode == 0 else "unsupported",
         "returncode": completed.returncode,
         "log": str(log_path.relative_to(project_root)),

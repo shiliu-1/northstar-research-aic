@@ -1,32 +1,32 @@
 {
   "role": "Critic Agent",
-  "provider": "deepseek-local",
+  "provider": "deepseek-api",
   "model": "deepseek-flash",
   "provider_warning": null,
   "model_audit": {
     "role": "Critic Agent",
-    "timestamp": "2026-12-16T14:31:41+00:00",
-    "provider": "deepseek-local",
+    "timestamp": "2026-12-17T05:15:03+00:00",
+    "provider": "deepseek-api",
     "model": "deepseek-flash",
     "status": "ok",
     "warning": null,
     "request_id": null,
-    "prompt_sha256": "63b144ed88f410aa2d8e0ee1ae2f538a0dc31c995b17c198ddcdbdf0ecf2627c",
+    "prompt_sha256": "f5be88bb883b9c61fd899be91c9652223a463e0826195b6e81421fd5191e52fd",
     "response_sha256": "8d54efea2aee14c0562801a07d16918272111f3de24c90325234b1c100d0c225",
     "metadata": {
       "finish_reason": "stop",
       "usage": {
-        "prompt_tokens": 2885,
-        "completion_tokens": 3590,
-        "total_tokens": 6475,
+        "prompt_tokens": 2861,
+        "completion_tokens": 1033,
+        "total_tokens": 3894,
         "prompt_tokens_details": {
           "cached_tokens": 0
         },
         "completion_tokens_details": {
-          "reasoning_tokens": 3583
+          "reasoning_tokens": 1026
         },
         "prompt_cache_hit_tokens": 0,
-        "prompt_cache_miss_tokens": 2885
+        "prompt_cache_miss_tokens": 2861
       }
     }
   },

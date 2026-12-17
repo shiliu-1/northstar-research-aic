@@ -1,38 +1,38 @@
 {
   "run_id": "repair-demo",
-  "created_at": "2026-12-16T14:30:59.575667+00:00",
+  "created_at": "2026-12-17T05:14:35.547253+00:00",
   "artifacts": {
     "html": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\repair-demo\\brief.html",
-      "sha256": "35794bc1674cf2395182728d97517f17c9c47a2302c71f13b43e1cb7c0b2fbc1"
+      "path": "output/runs/repair-demo/brief.html",
+      "sha256": "e02b9534ee50f98a4e77c1b1c3c1e16b6ebdf3f17da3066c66f1cce63859ae4f"
     },
     "pdf": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\repair-demo\\brief.pdf",
-      "sha256": "f6e7e8ed280e3593e37453c6f5684f80dc083a4347fe2bf2198ee9012245e5e2"
+      "path": "output/runs/repair-demo/brief.pdf",
+      "sha256": "240ccfa8947b74fbffb605f258079c38ed20697027c15cc71c0b902271391868"
     },
     "chart": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\repair-demo\\metrics-chart.png",
+      "path": "output/runs/repair-demo/metrics-chart.png",
       "sha256": "18ba1d55f4ef3875b51c1d458243351a782e38ccc19d637b75fdb0a53e3ccb68"
     },
     "evidence": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\repair-demo\\audit\\evidence.json",
-      "sha256": "4b1ea42443e630861ff164047048a023bf3513eedb0ed9ed45b1ebb1f59b6292"
+      "path": "output/runs/repair-demo/audit/evidence.json",
+      "sha256": "2353ba26add9a509cc842a0586c681fc3df447147d7b90f718c4bb889b9d660d"
     },
     "metrics": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\repair-demo\\audit\\metrics.json",
-      "sha256": "2cc2077432a896b81f69622a3dd177002f09a9879472d9328379d927d43ee406"
+      "path": "output/runs/repair-demo/audit/metrics.json",
+      "sha256": "ce3d8651e189475ab3d33cf3cbb890c51e8e70833c06f75d28f50cbe47a8727f"
     },
     "draft": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\repair-demo\\audit\\draft.json",
-      "sha256": "08863757347ce766dddf789db9c68335cbc86c026e248c11be477c4f6754c966"
+      "path": "output/runs/repair-demo/audit/draft.json",
+      "sha256": "2b4ae9faf2f39cfbec50575358720783c9bc0291cdf7236fc044d0166b55ecc5"
     },
     "review": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\repair-demo\\audit\\review.json",
-      "sha256": "f117f773fe6d5778aaa656fab168b0d5c939fb53e2f33d616ce3b4aee585d0d7"
+      "path": "output/runs/repair-demo/audit/review.json",
+      "sha256": "9ea261deff2619942cfd6bad5fe20504cfc2af047c34675291e9ab7d734a1ab6"
     },
     "approval": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\repair-demo\\audit\\approval.json",
-      "sha256": "e1d861cdef67833760e713fbff7115e38b9cdb5df67ae3d3bf76c62f52f775ae"
+      "path": "output/runs/repair-demo/audit/approval.json",
+      "sha256": "7fe6f00d28ef7982ea6c4fb1708b710d5ac3530e3a84d46e14bc016c59d238ba"
     }
   },
   "checks": [
@@ -66,7 +66,7 @@
   "approval": {
     "run_id": "repair-demo",
     "approved_by": "ws",
-    "approved_at": "2026-12-16T14:30:59Z",
+    "approved_at": "2026-12-17T05:14:35Z",
     "notes": "Approved after critic-triggered repair and rerun.",
     "decision": "approved_for_delivery",
     "scope": "Research prototype output only; not investment advice."
@@ -74,7 +74,7 @@
   "model_runtime": [
     {
       "role": "Report Agent",
-      "timestamp": "2026-12-16T14:30:58+00:00",
+      "timestamp": "2026-12-17T05:14:34+00:00",
       "provider": "deterministic",
       "model": "deterministic-template",
       "status": "ok",
@@ -86,7 +86,7 @@
     },
     {
       "role": "Critic Agent",
-      "timestamp": "2026-12-16T14:30:58+00:00",
+      "timestamp": "2026-12-17T05:14:34+00:00",
       "provider": "deterministic",
       "model": "deterministic-template",
       "status": "ok",
@@ -97,5 +97,5 @@
       "metadata": {}
     }
   ],
-  "state_file": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\.state\\runs\\repair-demo\\state.json"
+  "state_file": ".state\\runs\\repair-demo\\state.json"
 }

@@ -2,8 +2,8 @@
   "company": "Aurora Semiconductor",
   "ticker": "AURA",
   "task_definition": "Assess the revenue-growth, profitability, cash-flow, leverage, and diluted-EPS trajectory using only the supplied financial evidence. Do not fetch market data.",
-  "input": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\data\\raw\\sample_aurora.csv",
-  "metadata": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\data\\raw\\sample_aurora_meta.json",
+  "input": "data/raw/sample_aurora.csv",
+  "metadata": "data/raw/sample_aurora_meta.json",
   "checks": [
     "input_files_present",
     "identity_present"

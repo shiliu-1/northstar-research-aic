@@ -5,7 +5,9 @@
 3. Start `python src/demo_server.py` and open `http://127.0.0.1:8765`.
 4. Keep the default Aurora Semiconductor and read the task contract aloud:
    only supplied evidence, no market data, no peer benchmark, no trading advice.
-5. Keep CSV and `DeepSeek via local Codex auth`.
+5. Keep CSV and the portable offline mode for a zero-setup run. If presenting
+   the live-model version, select `DeepSeek API` and ensure `DEEPSEEK_API_KEY`
+   is set in the current process.
 6. Run the workflow and show the readable Agent progress and checked metric cards.
 7. Show that the workflow stops at `技术检查完成，等待人工审批`.
 8. Click **批准并正式交付** and show that only then does delivery unlock.

@@ -79,17 +79,17 @@ provenance. Missing source IDs receive deterministic page-based identifiers.
 
 ## Model runtime evidence
 
-The provider layer supports deterministic, local DeepSeek, Kimi OAuth, and
-OpenAI-compatible modes. Each model call records:
+The provider layer supports deterministic offline mode, DeepSeek API, and
+OpenAI-compatible API modes. Credentials come only from standard environment
+variables; no personal directory is read. Each model call records:
 
 - provider and model
 - success/failure status and warning
 - prompt SHA-256 and response SHA-256
 - finish reason and token/reasoning usage
 
-The live model demo uses DeepSeek for both Report and Critic roles. Credentials
-are read from the local Codex configuration and are never copied into project
-artifacts.
+The live model demo uses DeepSeek for both Report and Critic roles. The key is
+read from `DEEPSEEK_API_KEY` and is never copied into project artifacts.
 
 ## Human approval
 

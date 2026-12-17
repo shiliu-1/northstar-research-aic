@@ -1,19 +1,19 @@
 [
   {
-    "proposal_id": "20261216-143147-0b5356",
+    "proposal_id": "20261217-051506-a341f5",
     "run_id": "demo-baseline",
     "candidate_change": "Replace raw data readouts with a task-centered interface showing readable Agent progress, checked metrics, critic status, approval, and a numeric-equivalence regression test.",
     "evaluation": {
-      "command": "C:\\Users\\86199\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe -m unittest discover -s tests -v",
+      "command": "python -m unittest discover -s tests -v",
       "status": "supported",
       "returncode": 0,
-      "log": "output\\evolution\\20261216-143147-0b5356\\evaluation.log",
-      "evaluated_at": "2026-12-16T14:31:51Z"
+      "log": "output\\evolution\\20261217-051506-a341f5\\evaluation.log",
+      "evaluated_at": "2026-12-17T05:15:09Z"
     },
     "adoption": {
       "status": "adopted",
       "approved_by": "ws",
-      "approved_at": "2026-12-16T14:31:52Z",
+      "approved_at": "2026-12-17T05:15:09Z",
       "rollback": "Revert the candidate commit and keep the prior active version."
     }
   }

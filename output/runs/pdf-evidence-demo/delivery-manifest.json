@@ -1,38 +1,38 @@
 {
   "run_id": "pdf-evidence-demo",
-  "created_at": "2026-12-16T14:31:02.071120+00:00",
+  "created_at": "2026-12-17T05:14:36.763649+00:00",
   "artifacts": {
     "html": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\pdf-evidence-demo\\brief.html",
-      "sha256": "8fb00918eeeb7533a9ff8a430b882b1425132e3022db477546d5dfa0b2b402d4"
+      "path": "output/runs/pdf-evidence-demo/brief.html",
+      "sha256": "dbb3d4b103874265c18a2b5d98caec04ee2d8d04cdbf28d1839e96fe1c95632c"
     },
     "pdf": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\pdf-evidence-demo\\brief.pdf",
-      "sha256": "3f9d91ddb2a62f3a9e346f177ef6d1aeb2b72d5747927693ce2caf0d26cd63f2"
+      "path": "output/runs/pdf-evidence-demo/brief.pdf",
+      "sha256": "03ec3476c01170ad24c804a3621481617a4eae754d2cd8021bdbe376ff62e399"
     },
     "chart": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\pdf-evidence-demo\\metrics-chart.png",
+      "path": "output/runs/pdf-evidence-demo/metrics-chart.png",
       "sha256": "18ba1d55f4ef3875b51c1d458243351a782e38ccc19d637b75fdb0a53e3ccb68"
     },
     "evidence": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\pdf-evidence-demo\\audit\\evidence.json",
-      "sha256": "800cf91b5c36fa09c951936895ba036d394feb31ff4169307d33809d18a9ca8a"
+      "path": "output/runs/pdf-evidence-demo/audit/evidence.json",
+      "sha256": "e576bda12e695672fd4aa1042826503f8488e8d2357c2ad2aa1546a665cc56d0"
     },
     "metrics": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\pdf-evidence-demo\\audit\\metrics.json",
-      "sha256": "2cc2077432a896b81f69622a3dd177002f09a9879472d9328379d927d43ee406"
+      "path": "output/runs/pdf-evidence-demo/audit/metrics.json",
+      "sha256": "ce3d8651e189475ab3d33cf3cbb890c51e8e70833c06f75d28f50cbe47a8727f"
     },
     "draft": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\pdf-evidence-demo\\audit\\draft.json",
-      "sha256": "f7b974b0735e28f30e778957062aa97f9c61bd71d560416b8eddf08094e03469"
+      "path": "output/runs/pdf-evidence-demo/audit/draft.json",
+      "sha256": "af11382122611450564bdc3093a848e5f80a6b3a3c1396e2585300d5bbd0644f"
     },
     "review": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\pdf-evidence-demo\\audit\\review.json",
-      "sha256": "0783a551aeb1c2cf6dacb13e208c6e36c745eb8424389e70592e4350db18f724"
+      "path": "output/runs/pdf-evidence-demo/audit/review.json",
+      "sha256": "df5834c218cd256145cc26eed4c904c86a7e084533b501cbb4118a64993268c2"
     },
     "approval": {
-      "path": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\output\\runs\\pdf-evidence-demo\\audit\\approval.json",
-      "sha256": "f3347b957c47d0edbce966dcf4ab0aa712cc9d498d22c4bbbfb5d166cdeb509e"
+      "path": "output/runs/pdf-evidence-demo/audit/approval.json",
+      "sha256": "bc01abb6326e65ecf938ab9e8f9284260f533c632c3ee353212e91c627edd916"
     }
   },
   "checks": [
@@ -66,7 +66,7 @@
   "approval": {
     "run_id": "pdf-evidence-demo",
     "approved_by": "ws",
-    "approved_at": "2026-12-16T14:31:01Z",
+    "approved_at": "2026-12-17T05:14:36Z",
     "notes": "Approved after PDF table extraction and evidence checks.",
     "decision": "approved_for_delivery",
     "scope": "Research prototype output only; not investment advice."
@@ -74,7 +74,7 @@
   "model_runtime": [
     {
       "role": "Report Agent",
-      "timestamp": "2026-12-16T14:31:00+00:00",
+      "timestamp": "2026-12-17T05:14:36+00:00",
       "provider": "deterministic",
       "model": "deterministic-template",
       "status": "ok",
@@ -86,7 +86,7 @@
     },
     {
       "role": "Critic Agent",
-      "timestamp": "2026-12-16T14:31:00+00:00",
+      "timestamp": "2026-12-17T05:14:36+00:00",
       "provider": "deterministic",
       "model": "deterministic-template",
       "status": "ok",
@@ -97,5 +97,5 @@
       "metadata": {}
     }
   ],
-  "state_file": "C:\\Users\\86199\\Documents\\Codex\\2026-12-16\\final\\northstar-research\\.state\\runs\\pdf-evidence-demo\\state.json"
+  "state_file": ".state\\runs\\pdf-evidence-demo\\state.json"
 }

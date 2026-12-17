@@ -71,7 +71,7 @@ def extract_pdf_rows(pdf_path: Path) -> dict[str, Any]:
                         "page": page_number,
                         "table": table_index,
                         "rows": len(rows),
-                        "source": str(pdf_path),
+                        "source": pdf_path.name,
                     }
                 )
                 return {

@@ -25,8 +25,7 @@ def main() -> int:
         "--provider",
         choices=[
             "deterministic",
-            "deepseek-local",
-            "kimi-oauth",
+            "deepseek-api",
             "openai-compatible",
         ],
         default="deterministic",
